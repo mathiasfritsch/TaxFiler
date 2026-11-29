@@ -1,49 +1,25 @@
-﻿import {Component, Inject, OnInit, ChangeDetectionStrategy} from "@angular/core";
-import {MatFormField, MatLabel} from "@angular/material/form-field";
-import {FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {
-  MAT_DIALOG_DATA,
-  MatDialogActions,
-  MatDialogContent,
-  MatDialogRef,
-  MatDialogTitle
-} from "@angular/material/dialog";
-import {MatButton} from "@angular/material/button";
-import {MatInput} from "@angular/material/input";
-import {Document} from "../model/document";
-import {MatCheckbox} from "@angular/material/checkbox";
-import {HttpClient} from "@angular/common/http";
-
-function formatPrice(value: any):string{
-  return value ?
-    value.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      useGrouping: false,
-    }) : '';
-}
+import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { HttpClient } from '@angular/common/http';
+import { HxInput, HxInputNumber, HxCheckbox, HxButton } from '@gravionlabs/helix-ui';
+import { Document } from '../model/document';
 
 @Component({
   selector: 'dialog-overview-example-dialog',
   templateUrl: './document-edit.component.html',
   styleUrls: ['./document-edit.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MatFormField,
-    MatDialogActions,
-    MatButton,
-    MatDialogContent,
-    MatDialogTitle,
     ReactiveFormsModule,
-    FormsModule,
-    MatInput,
-    MatLabel,
-    MatCheckbox
+    HxInput,
+    HxInputNumber,
+    HxCheckbox,
+    HxButton
   ]
 })
-
-export class DocumentEditComponent implements OnInit{
-
+export class DocumentEditComponent implements OnInit {
   documentFormGroup: FormGroup;
 
   constructor(
@@ -53,60 +29,59 @@ export class DocumentEditComponent implements OnInit{
     private http: HttpClient
   ) {
     this.documentFormGroup = this.fb.group({
-      nameControl: new FormControl(document.name),
-      totalControl: new FormControl(formatPrice(document.total)),
-      subTotalControl: new FormControl(formatPrice(document.subTotal)),
-      taxAmountControl: new FormControl(formatPrice(document.taxAmount)),
-      taxRateControl: new FormControl(formatPrice(document.taxRate)),
-      skontoControl: new FormControl(formatPrice(document.skonto)),
-      invoiceNumberControl: new FormControl(formatPrice(document.invoiceNumber)),
-      parsedControl: new FormControl(document.parsed),
-      invoiceDateControl: new FormControl(document.invoiceDate)
+      name: new FormControl(document.name),
+      invoiceNumber: new FormControl(document.invoiceNumber),
+      total: new FormControl(document.total),
+      subTotal: new FormControl(document.subTotal),
+      taxAmount: new FormControl(document.taxAmount),
+      taxRate: new FormControl(document.taxRate),
+      skonto: new FormControl(document.skonto),
+      invoiceDate: new FormControl(this.toDateInput(document.invoiceDate)),
+      parsed: new FormControl(document.parsed)
     });
+  }
+
+  private toDateInput(value: Date | string | null | undefined): string {
+    if (!value) {
+      return '';
+    }
+    const d = new Date(value);
+    const year = d.getFullYear();
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const day = d.getDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   onCancelClick(): void {
     this.dialogRef.close();
   }
+
   onSaveClick(): void {
     if (this.documentFormGroup.valid) {
+      const toNumber = (value: unknown): number | null =>
+        (value === '' || value === null || value === undefined) ? null : Number(value);
 
-      const emptyToNull = (value: string | number | null | undefined): number | null => {
-        if (value === '' || value === null || value === undefined) {
-          return null;
-        }
-        return typeof value === 'string' ? parseFloat(value) : value;
-      };
-
+      const v = this.documentFormGroup.value;
       const updateDocument: Document = {
         id: this.document.id,
-        name: this.documentFormGroup.value.nameControl,
-        total: emptyToNull(this.documentFormGroup.value.totalControl),
-        subTotal: emptyToNull(this.documentFormGroup.value.subTotalControl),
-        taxAmount: emptyToNull(this.documentFormGroup.value.taxAmountControl),
-        taxRate: emptyToNull(this.documentFormGroup.value.taxRateControl),
-        skonto: emptyToNull(this.documentFormGroup.value.skontoControl),
-        invoiceDate: this.documentFormGroup.value.invoiceDateControl,
-        invoiceNumber: this.documentFormGroup.value.invoiceNumberControl,
-        parsed: this.documentFormGroup.value.parsedControl,
+        name: v.name,
+        total: toNumber(v.total),
+        subTotal: toNumber(v.subTotal),
+        taxAmount: toNumber(v.taxAmount),
+        taxRate: toNumber(v.taxRate),
+        skonto: toNumber(v.skonto),
+        invoiceDate: v.invoiceDate,
+        invoiceNumber: v.invoiceNumber,
+        parsed: v.parsed,
         unconnected: false
       };
 
-      this.http.post<Document>(`/api/documents/updatedocument`,updateDocument).subscribe(
-        {
-          next: document => {
-            console.log('Success!', document);
-            this.dialogRef.close();
-          },
-          error: error => {
-            console.error('There was an error!', error);
-          }
-        }
-      );
+      this.http.post<Document>(`/api/documents/updatedocument`, updateDocument).subscribe({
+        next: () => this.dialogRef.close(),
+        error: error => console.error('There was an error!', error)
+      });
     }
   }
-  ngOnInit(): void {
-  }
 
+  ngOnInit(): void {}
 }
-

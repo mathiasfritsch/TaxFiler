@@ -1,15 +1,15 @@
-<h2 mat-dialog-title>Auto-Assignment Complete</h2>
+<div class="dialog-content">
+  <h2>Auto-Zuordnung abgeschlossen</h2>
 
-<mat-dialog-content>
   <div class="result-summary">
-    <p>Total transactions processed: {{ result.totalProcessed }}</p>
-    <p>Successfully assigned: {{ result.assignedCount }}</p>
-    <p>Skipped (no match): {{ result.skippedCount }}</p>
+    <p>Verarbeitete Transaktionen: {{ result.totalProcessed }}</p>
+    <p>Erfolgreich zugeordnet: {{ result.assignedCount }}</p>
+    <p>Übersprungen (kein Treffer): {{ result.skippedCount }}</p>
   </div>
 
   @if (result.errors.length > 0) {
     <div class="errors-section">
-      <h4>Errors:</h4>
+      <h4>Fehler:</h4>
       <ul>
         @for (error of result.errors; track error) {
           <li>{{ error }}</li>
@@ -17,9 +17,8 @@
       </ul>
     </div>
   }
-</mat-dialog-content>
 
-<mat-dialog-actions align="end">
-  <button mat-button (click)="onClose()">Close</button>
-</mat-dialog-actions>
-
+  <div class="dialog-actions">
+    <button hx-button severity="primary" type="button" (click)="onClose()">Schließen</button>
+  </div>
+</div>

@@ -1,12 +1,6 @@
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
-import {
-  MAT_DIALOG_DATA,
-  MatDialogActions,
-  MatDialogContent,
-  MatDialogRef,
-  MatDialogTitle
-} from '@angular/material/dialog';
-import { MatButton } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { HxButton } from '@gravionlabs/helix-ui';
 import { AutoAssignResult } from '../model/auto-assign-result';
 
 @Component({
@@ -14,13 +8,8 @@ import { AutoAssignResult } from '../model/auto-assign-result';
   templateUrl: './auto-assign-result-dialog.component.html',
   styleUrls: ['./auto-assign-result-dialog.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    MatDialogTitle,
-    MatDialogContent,
-    MatDialogActions,
-    MatButton
-  ]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HxButton]
 })
 export class AutoAssignResultDialogComponent {
   constructor(
@@ -32,4 +21,3 @@ export class AutoAssignResultDialogComponent {
     this.dialogRef.close();
   }
 }
-

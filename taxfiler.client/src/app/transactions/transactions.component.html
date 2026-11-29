@@ -1,54 +1,26 @@
-<h1 id="tableLabel" mat-dialog-title data-id="transactions-title">Transaktionen   {{ yearMonth }}</h1>
-<app-navigation
-  [yearMonth]="yearMonth"
-  (monthChanged)="switchMonth($event)"
-  (fileSelected)="onFileSelected($event)"
-  [showMonthNavigation]="true"
-  (downloadReportClicked)="downloadReport()">
-</app-navigation>
+<div class="page-toolbar">
+  <button hx-button variant="outlined" size="small" (click)="switchMonth(-1)" data-id="nav-previous-month">‹ Vorheriger Monat</button>
+  <span class="month-label">{{ yearMonth() }}</span>
+  <button hx-button variant="outlined" size="small" (click)="switchMonth(1)" data-id="nav-next-month">Nächster Monat ›</button>
 
-<!-- Auto-Assign Button -->
-<!--<div class="auto-assign-toolbar">-->
-<!--  <button-->
-<!--    mat-raised-button-->
-<!--    color="primary"-->
-<!--    (click)="autoAssignDocuments()"-->
-<!--    [disabled]="isAutoAssigning || !(hasUnmatchedTransactions | async)"-->
-<!--    [matTooltip]="getAutoAssignTooltip()">-->
-<!--    @if (isAutoAssigning) {-->
-<!--      <mat-icon>-->
-<!--        <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>-->
-<!--      </mat-icon>-->
-<!--    }-->
-<!--    @if (!isAutoAssigning) {-->
-<!--      <mat-icon>auto_fix_high</mat-icon>-->
-<!--    }-->
-<!--    Auto-Assign Documents-->
-<!--  </button>-->
-<!--</div>-->
+  <span class="spacer"></span>
 
-<div class="auto-assign-toolbar">
-  <button
-    mat-raised-button
-    color="primary"
-    data-id="auto-assign-button"
-    (click)="autoAssignDocuments()"
-    [matTooltip]="getAutoAssignTooltip()">
+  <button hx-button severity="primary" (click)="autoAssignDocuments()" [disabled]="isAutoAssigning()" data-id="auto-assign-button">
     Auto-Assign Documents
   </button>
+  <button hx-button variant="outlined" (click)="downloadReport()" data-id="nav-download-report-button">Download Report</button>
+  <button hx-button variant="outlined" (click)="fileInput.click()" data-id="nav-upload-button">Upload</button>
+  <input type="file" #fileInput hidden (change)="onFileSelected($event)" />
 </div>
-
 
 <ag-grid-angular
   data-id="transactions-grid"
-  class="ag-theme-quartz"
-  style="height: 600px;"
-  [rowData]="transactions$ | async"
+  class="grid-host"
+  [theme]="theme"
+  [rowData]="transactions()"
   [columnDefs]="colDefs"
   [defaultColDef]="defaultColDef"
   editType="fullRow"
   [localeText]="localeText"
-  (cellValueChanged)="onCellValueChanged($event)"
->
+  (cellValueChanged)="onCellValueChanged($event)">
 </ag-grid-angular>
-

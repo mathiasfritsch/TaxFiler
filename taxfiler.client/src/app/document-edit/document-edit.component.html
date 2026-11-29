@@ -1,61 +1,45 @@
-﻿<h1 mat-dialog-title>Edit Document</h1>
-<div mat-dialog-content  class="form-container" >
-  <form [formGroup]="documentFormGroup"   >
-    <div>
-      <mat-label>Name</mat-label>
-      <mat-form-field>
-        <input id="name" type="text" formControlName="nameControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Rechnungsnummer</mat-label>
-      <mat-form-field>
-        <input id="invoiceNumber" type="text" formControlName="invoiceNumberControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Brutto</mat-label>
-      <mat-form-field class="mat-form-field">
-        <input id="total" type="text" formControlName="totalControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Netto</mat-label>
-      <mat-form-field>
-        <input id="sub-total" type="text" formControlName="subTotalControl" matInput >
-      </mat-form-field>
-    </div>s
-    <div>
-      <mat-label>Steuerbetrag</mat-label>
-      <mat-form-field>
-        <input id="taxAmount" type="text" formControlName="taxAmountControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Steuersatz</mat-label>
-      <mat-form-field>
-        <input id="taxRate" type="text" formControlName="taxRateControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Skonto</mat-label>
-      <mat-form-field>
-        <input id="skonto" type="text" formControlName="skontoControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Rechnungsdatum</mat-label>
-      <mat-form-field>
-        <input id="invoiceDate" type="date" formControlName="invoiceDateControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Parsed</mat-label>
-      <mat-checkbox formControlName="parsedControl">Parsed</mat-checkbox>
-    </div>
-  </form>
-</div>
-<div mat-dialog-actions>
-  <button mat-button (click)="onCancelClick()">Cancel</button>
-  <button mat-button  (click)="onSaveClick()">Save</button>
+<h1>Dokument bearbeiten</h1>
+
+<form [formGroup]="documentFormGroup" class="form">
+  <div class="form-row">
+    <label for="name">Name</label>
+    <input hx-input fluid id="name" formControlName="name" />
+  </div>
+  <div class="form-row">
+    <label for="invoiceNumber">Rechnungsnummer</label>
+    <input hx-input fluid id="invoiceNumber" formControlName="invoiceNumber" />
+  </div>
+  <div class="form-row">
+    <label for="total">Brutto</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="total" formControlName="total" />
+  </div>
+  <div class="form-row">
+    <label for="subTotal">Netto</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="subTotal" formControlName="subTotal" />
+  </div>
+  <div class="form-row">
+    <label for="taxAmount">Steuerbetrag</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="taxAmount" formControlName="taxAmount" />
+  </div>
+  <div class="form-row">
+    <label for="taxRate">Steuersatz</label>
+    <hx-input-number fluid mode="decimal" inputId="taxRate" formControlName="taxRate" />
+  </div>
+  <div class="form-row">
+    <label for="skonto">Skonto</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="skonto" formControlName="skonto" />
+  </div>
+  <div class="form-row">
+    <label for="invoiceDate">Rechnungsdatum</label>
+    <input hx-input fluid id="invoiceDate" type="date" formControlName="invoiceDate" />
+  </div>
+  <div class="form-row checkbox-row">
+    <input hx-checkbox type="checkbox" id="parsed" formControlName="parsed" />
+    <label for="parsed">Parsed</label>
+  </div>
+</form>
+
+<div class="dialog-actions">
+  <button hx-button variant="outlined" type="button" (click)="onCancelClick()">Abbrechen</button>
+  <button hx-button severity="primary" type="button" (click)="onSaveClick()">Speichern</button>
 </div>

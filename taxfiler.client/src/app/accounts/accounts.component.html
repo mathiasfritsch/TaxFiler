@@ -1,17 +1,8 @@
-<div class="accounts-container">
-  <h1>Accounts</h1>
-
-  <app-navigation
-    [yearMonth]="yearMonth" >
-  </app-navigation>
-
-  <ag-grid-angular
-    class="ag-theme-quartz"
-    style="height: 600px;"
-    [rowData]="accounts$ | async"
-    [columnDefs]="colDefs"
-    [defaultColDef]="defaultColDef"
-    [localeText]="localeText"
-  >
-  </ag-grid-angular>
-</div>
+<ag-grid-angular
+  class="grid-host"
+  [theme]="theme"
+  [rowData]="accounts()"
+  [columnDefs]="colDefs"
+  [defaultColDef]="defaultColDef"
+  [localeText]="localeText">
+</ag-grid-angular>

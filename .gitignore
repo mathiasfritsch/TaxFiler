@@ -371,3 +371,4 @@ identifier.sqlite
 taxfiler.client/obj
 TaxFiler.DB/bin*
 taxfiler.client/obj*
+.npm-cache

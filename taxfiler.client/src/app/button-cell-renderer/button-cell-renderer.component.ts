@@ -1,18 +1,15 @@
-﻿import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ICellRendererParams } from 'ag-grid-community';
-import { MatDialog } from '@angular/material/dialog';
-import {MatButton} from "@angular/material/button";
+import { HxButton } from '@gravionlabs/helix-ui';
 
 @Component({
   selector: 'app-button-cell-renderer',
   standalone: true,
-  imports: [
-    MatButton
-  ],
+  imports: [HxButton],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <button mat-button (click)="onClick($event)"  [disabled]="!enabled" [attr.data-id]="dataId || null" >{{ buttonText }}</button>`
+    <button hx-button variant="text" size="small" (click)="onClick($event)" [disabled]="!enabled" [attr.data-id]="dataId || null">{{ buttonText }}</button>`
 })
 export class ButtonCellRendererComponent implements ICellRendererAngularComp {
   private params: any;
@@ -20,8 +17,6 @@ export class ButtonCellRendererComponent implements ICellRendererAngularComp {
   @Input() buttonText: string | undefined;
   @Input() enabled: boolean | undefined = true;
   @Input() dataId: string | undefined;
-
-  constructor(private dialog: MatDialog) {}
 
   agInit(params: any): void {
     this.params = params;
@@ -31,7 +26,7 @@ export class ButtonCellRendererComponent implements ICellRendererAngularComp {
     this.dataId = params.dataId;
   }
 
-  refresh(params: ICellRendererParams): boolean {
+  refresh(_params: ICellRendererParams): boolean {
     return false;
   }
 

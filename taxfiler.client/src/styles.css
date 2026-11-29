@@ -1,34 +1,29 @@
-h1 {
-  font-size: 28px;
-  color: #333;
+/* Global application styles.
+ * The Helix look (design tokens, components, app shell and the 14px root font size)
+ * is provided by the stylesheets loaded in angular.json. Keep only app-level
+ * overrides here.
+ */
+
+.page-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--h-space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--h-space-4);
+}
+
+.page-toolbar .month-label {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 6rem;
   text-align: center;
-  margin-bottom: 20px;
-  font-family: 'Arial', sans-serif;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-  font-family: 'Arial', sans-serif;
+.page-toolbar .spacer {
+  flex: 1 1 auto;
 }
 
-th, td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: left;
-  font-size: 14px;
-}
-
-th {
-  background-color: #f2f2f2;
-  font-weight: bold;
-}
-
-tr:nth-child(even) {
-  background-color: #f9f9f9;
-}
-
-tr:hover {
-  background-color: #f1f1f1;
+.grid-host {
+  height: calc(100vh - var(--helix-topbar-height, 48px) - var(--helix-status-bar-height, 28px) - 140px);
+  min-height: 320px;
 }

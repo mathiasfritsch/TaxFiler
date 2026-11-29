@@ -1,97 +1,62 @@
-<h1 mat-dialog-title>Edit Transaction</h1>
-<div mat-dialog-content  class="form-container" >
-  <form [formGroup]="transactionFormGroup"   >
-    <div>
-      <mat-label>Kommentar</mat-label>
-      <mat-form-field>
-        <input id="transactionNote" type="text" formControlName="transactionNoteControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Brutto</mat-label>
-      <mat-form-field class="mat-form-field">
-        <input id="grossAmount" type="text" formControlName="grossAmountControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Netto</mat-label>
-      <mat-form-field>
-        <input id="netAmount" type="text" formControlName="netAmountControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Steuerbetrag</mat-label>
-      <mat-form-field>
-        <input id="taxAmount" type="text" formControlName="taxAmountControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Sender/Empfänger</mat-label>
-      <mat-form-field>
-        <input id="senderReceiver" type="text" formControlName="senderReceiverControl" matInput >
-      </mat-form-field>
-    </div>
-    <div>
-      <mat-label>Dokumente</mat-label>
-      <div class="linked-documents">
-        @for (doc of linkedDocuments; track doc.documentId) {
-          <div class="connected-document-row">
-            <div class="document-details">{{ doc.name }}</div>
-            <button mat-icon-button color="warn" type="button"
-                    data-id="remove-document-button"
-                    (click)="removeDocument(doc.documentId)"
-                    matTooltip="Remove document assignment">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        }
-      </div>
-      <mat-form-field>
-        <input type="text"
-          matInput [formControl]="documentSearchControl"
-          [matAutocomplete]="auto">
-          <mat-autocomplete #auto="matAutocomplete"
-            [displayWith]="displayWithDocumentName"
-            (optionSelected)="onDocumentSelected($event.option.value)">
-            @for (document of filteredDocuments | async; track document.id) {
-              <mat-option [value]="document">
-                <span>{{ document.name }}</span>|
-                <span>{{ document.total }}</span>|
-                <span>{{ document.invoiceDate }}</span>
-              </mat-option>
-            }
-          </mat-autocomplete>
-      </mat-form-field>
-    </div>
-      <div>
-        <mat-label>Datum</mat-label>
-        <mat-form-field>
-          <input  id="transactionDateTime" type="text" formControlName="transactionDateTimeControl" matInput >
-        </mat-form-field>
-      </div>
-      <div>
-        <mat-label>Umsatzsteuerrelevant</mat-label>
-        <mat-checkbox id="isSalesTaxRelevant" formControlName="isSalesTaxRelevantControl"></mat-checkbox>
-      </div>
-      <div>
-        <mat-label>Einkommenssteuerrelevant</mat-label>
-        <mat-checkbox id="isIncomeTaxRelevant" formControlName="isIncomeTaxRelevantControl"></mat-checkbox>
-      </div>
-      <div>
-        <mat-label>Konto</mat-label>
-        <mat-form-field>
-          <mat-select id="account" formControlName="accountControl">
-            @for (account of accounts; track account) {
-              <mat-option [value]="account.id">
-                {{account.name}}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </form>
+<h1>Transaktion bearbeiten</h1>
+
+<form [formGroup]="transactionFormGroup" class="form">
+  <div class="form-row">
+    <label for="transactionNote">Kommentar</label>
+    <input hx-input fluid id="transactionNote" formControlName="transactionNote" />
   </div>
-  <div mat-dialog-actions>
-    <button mat-button (click)="onCancelClick()">Cancel</button>
-    <button mat-button  (click)="onSaveClick()">Save</button>
+  <div class="form-row">
+    <label for="grossAmount">Brutto</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="grossAmount" formControlName="grossAmount" />
   </div>
+  <div class="form-row">
+    <label for="netAmount">Netto</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="netAmount" formControlName="netAmount" />
+  </div>
+  <div class="form-row">
+    <label for="taxAmount">Steuerbetrag</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="taxAmount" formControlName="taxAmount" />
+  </div>
+  <div class="form-row">
+    <label for="senderReceiver">Sender/Empfänger</label>
+    <input hx-input fluid id="senderReceiver" formControlName="senderReceiver" />
+  </div>
+  <div class="form-row">
+    <label for="transactionDateTime">Datum</label>
+    <input hx-input fluid id="transactionDateTime" formControlName="transactionDateTime" />
+  </div>
+  <div class="form-row checkbox-row">
+    <input hx-checkbox type="checkbox" id="isSalesTaxRelevant" formControlName="isSalesTaxRelevant" />
+    <label for="isSalesTaxRelevant">Umsatzsteuerrelevant</label>
+  </div>
+  <div class="form-row checkbox-row">
+    <input hx-checkbox type="checkbox" id="isIncomeTaxRelevant" formControlName="isIncomeTaxRelevant" />
+    <label for="isIncomeTaxRelevant">Einkommenssteuerrelevant</label>
+  </div>
+  <div class="form-row">
+    <label for="account">Konto</label>
+    <hx-select fluid [options]="accounts()" optionLabel="name" optionValue="id" inputId="account" formControlName="accountId" placeholder="Konto wählen" />
+  </div>
+</form>
+
+<div class="linked-documents">
+  <h3>Verknüpfte Dokumente</h3>
+  @for (doc of linkedDocuments(); track doc.documentId) {
+    <div class="linked-document-row">
+      <span>{{ doc.name }}</span>
+      <button hx-button variant="text" size="small" severity="danger" type="button" (click)="removeDocument(doc.documentId)">Entfernen</button>
+    </div>
+  } @empty {
+    <p class="muted">Keine Dokumente verknüpft.</p>
+  }
+</div>
+
+<div class="form-row">
+  <label for="documentSearch">Dokument hinzufügen</label>
+  <hx-select fluid [options]="availableDocuments()" optionLabel="name" [formControl]="documentSearchControl" [filter]="true" inputId="documentSearch" placeholder="Dokument suchen…" />
+</div>
+
+<div class="dialog-actions">
+  <button hx-button variant="outlined" type="button" (click)="onCancelClick()">Abbrechen</button>
+  <button hx-button severity="primary" type="button" (click)="onSaveClick()">Speichern</button>
+</div>

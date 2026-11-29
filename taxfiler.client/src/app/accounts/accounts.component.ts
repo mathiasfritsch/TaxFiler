@@ -1,68 +1,54 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { Observable } from 'rxjs';
-import { Account } from '../model/account';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ColDef, AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
-import { NavigationComponent } from '../shared/navigation/navigation.component';
+import { helixGridTheme } from '@gravionlabs/helix-ag-grid';
+import { Account } from '../model/account';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 @Component({
   selector: 'app-accounts',
   standalone: true,
-  imports: [
-    AgGridAngular,
-    CommonModule,
-    MatButtonModule,
-    MatIconModule,
-    MatDialogModule,
-    NavigationComponent
-  ],
+  imports: [AgGridAngular],
   templateUrl: './accounts.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./accounts.component.css']
 })
 export class AccountsComponent implements OnInit {
-  accounts$: Observable<Account[]> | undefined;
-  colDefs: ColDef[] = [];
-  yearMonth: string = '';
+  readonly accounts = signal<Account[]>([]);
+  readonly yearMonth = signal('');
+
+  readonly theme = helixGridTheme;
+  localeText = AG_GRID_LOCALE_DE;
+
+  colDefs: ColDef[] = [
+    { field: 'id', headerName: 'ID', width: 80 },
+    { field: 'name', headerName: 'Name', flex: 1 }
+  ];
+
   defaultColDef: ColDef = {
     flex: 1,
     sortable: true,
     filter: true,
     resizable: true
   };
-  localeText = AG_GRID_LOCALE_DE;
 
   constructor(
     private http: HttpClient,
     private route: ActivatedRoute
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      this.yearMonth = params.get('yearMonth') || '';
+      this.yearMonth.set(params.get('yearMonth') || '');
     });
-
-    this.setupGrid();
     this.getAccounts();
   }
 
-  setupGrid(): void {
-    this.colDefs = [
-      { field: 'id', headerName: 'ID', width: 80 },
-      { field: 'name', headerName: 'Name', flex: 1 }
-    ];
-  }
-
   getAccounts(): void {
-    this.accounts$ = this.http.get<Account[]>('/api/accounts/getaccounts');
+    this.http.get<Account[]>('/api/accounts/getaccounts').subscribe(accounts => this.accounts.set(accounts ?? []));
   }
 }

@@ -1,13 +1,19 @@
-<h1 id="tableLabel" mat-dialog-title>Dokumente</h1>
-<!--@if (!$documents) {-->
-<!--  <p><em>Loading...</em></p>-->
-<!--}-->
-<app-navigation
-  [yearMonth]="yearMonth"
-  [showMonthNavigation]="true"
-  (syncClicked)="synchronize()"
-  (monthChanged)="switchMonth($event)">
-</app-navigation>
-<ag-grid-angular class="ag-theme-quartz" style="height: 600px;" [rowData]="documents$ | async" [columnDefs]="colDefs"
-  [defaultColDef]="defaultColDef" editType="fullRow" [localeText]="localeText">
+<div class="page-toolbar">
+  <button hx-button variant="outlined" size="small" (click)="switchMonth(-1)" data-id="nav-previous-month">‹ Vorheriger Monat</button>
+  <span class="month-label">{{ yearMonth() }}</span>
+  <button hx-button variant="outlined" size="small" (click)="switchMonth(1)" data-id="nav-next-month">Nächster Monat ›</button>
+
+  <span class="spacer"></span>
+
+  <button hx-button variant="outlined" (click)="synchronize()" data-id="nav-sync-button">Sync from Google Drive</button>
+</div>
+
+<ag-grid-angular
+  class="grid-host"
+  [theme]="theme"
+  [rowData]="documents()"
+  [columnDefs]="colDefs"
+  [defaultColDef]="defaultColDef"
+  editType="fullRow"
+  [localeText]="localeText">
 </ag-grid-angular>

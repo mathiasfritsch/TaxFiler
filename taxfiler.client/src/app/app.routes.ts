@@ -20,15 +20,18 @@ export const routes: Routes = [
   },
   {
     path: 'transactions/:yearMonth',
-    component: TransactionsComponent
+    component: TransactionsComponent,
+    title: 'Transaktionen'
   },
   {
     path: 'documents/:yearMonth',
-    component: DocumentsComponent
+    component: DocumentsComponent,
+    title: 'Dokumente'
   },
   {
     path: 'documents/:yearMonth/:documentId',
-    component: DocumentsComponent
+    component: DocumentsComponent,
+    title: 'Dokumente'
   },
   {
     path: 'accounts',
@@ -37,10 +40,12 @@ export const routes: Routes = [
   },
   {
     path: 'accounts/:yearMonth',
-    component: AccountsComponent
+    component: AccountsComponent,
+    title: 'Konten'
   },
   {
     path: 'migrations',
-    component: MigrationsComponent
+    component: MigrationsComponent,
+    title: 'Migrationen'
   },
 ];
