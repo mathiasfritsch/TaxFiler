@@ -105,18 +105,10 @@ test.describe('Transactions Page', () => {
     await expect(editButtons).toHaveCount(testDataCount);
     await expect(deleteButtons).toHaveCount(testDataCount);
 
-    // Verify all navigation elements are present
-    await expect(page.locator('[data-id="transactions-title"]')).toBeVisible();
-    await expect(page.locator('[data-id="transactions-title"]')).toContainText('Transaktionen');
-    await expect(page.locator('[data-id="transactions-title"]')).toContainText(testYearMonth);
+    // Helix app shell renders (nav rail + topbar + content panel)
+    await expect(page.locator('helix-app-layout')).toBeVisible();
 
-    // Navigation links
-    await expect(page.locator('[data-id="nav-documents"]')).toBeVisible();
-    await expect(page.locator('[data-id="nav-transactions"]')).toBeVisible();
-    await expect(page.locator('[data-id="nav-accounts"]')).toBeVisible();
-
-    // Navigation buttons
-    await expect(page.locator('[data-id="nav-sync-button"]')).toBeVisible();
+    // Toolbar actions
     await expect(page.locator('[data-id="nav-upload-button"]')).toBeVisible();
     await expect(page.locator('[data-id="nav-download-report-button"]')).toBeVisible();
 
