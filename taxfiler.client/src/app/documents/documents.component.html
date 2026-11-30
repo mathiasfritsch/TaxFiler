@@ -5,6 +5,15 @@
 
   <span class="spacer"></span>
 
+  <button
+    hx-button
+    severity="primary"
+    (click)="parseAll()"
+    [disabled]="isParsingAll()"
+    [loading]="isParsingAll()"
+    data-id="parse-all-button">
+    Parse All
+  </button>
   <button hx-button variant="outlined" (click)="synchronize()" data-id="nav-sync-button">Sync from Google Drive</button>
 </div>
 

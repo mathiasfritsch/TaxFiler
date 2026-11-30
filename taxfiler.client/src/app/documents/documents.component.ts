@@ -32,6 +32,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 export class DocumentsComponent implements OnInit {
   readonly documents = signal<Document[]>([]);
   readonly yearMonth = signal<string | null>(null);
+  readonly isParsingAll = signal(false);
 
   readonly theme = helixGridTheme;
   localeText = AG_GRID_LOCALE_DE;
@@ -206,6 +207,26 @@ export class DocumentsComponent implements OnInit {
     this.http.post(`/api/documents/syncfiles/${this.yearMonth()}`, {}).subscribe({
       next: () => this.getDocuments(),
       error: error => console.error('There was an error!', error),
+    });
+  }
+
+  parseAll() {
+    const yearMonth = this.yearMonth();
+    if (!yearMonth || this.isParsingAll()) {
+      return;
+    }
+
+    this.isParsingAll.set(true);
+    this.http.post(`/api/documents/parseall/${yearMonth}`, {}).subscribe({
+      next: () => {
+        this.isParsingAll.set(false);
+        this.getDocuments();
+      },
+      error: () => {
+        this.isParsingAll.set(false);
+        this.getDocuments();
+        alert('There was an error parsing the documents');
+      },
     });
   }
 
