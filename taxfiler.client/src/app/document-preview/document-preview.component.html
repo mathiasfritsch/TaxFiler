@@ -1,0 +1,10 @@
+<h1 class="preview-title">{{ data.name }}</h1>
+
+<div class="preview-container">
+  <iframe *ngIf="!isImage" [src]="previewUrl" class="preview-frame" title="Document preview"></iframe>
+  <img *ngIf="isImage" [src]="rawUrl" class="preview-image" [alt]="data.name" />
+</div>
+
+<div class="dialog-actions">
+  <button hx-button variant="outlined" type="button" (click)="close()">Schließen</button>
+</div>

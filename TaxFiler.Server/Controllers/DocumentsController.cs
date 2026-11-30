@@ -36,9 +36,47 @@ public class DocumentsController(
         }
 
         var fileName = document.Value.Name;
-        var contentType = "application/pdf";
+        var contentType = GetContentType(fileName);
 
         return File(fileBytes, contentType, fileName, enableRangeProcessing: true);
+    }
+
+    [HttpGet("PreviewDocument/{documentId}")]
+    public async Task<IActionResult> PreviewDocument(int documentId)
+    {
+        var document = await documentService.GetDocumentAsync(documentId);
+
+        if (document.IsFailed || document.Value == null)
+        {
+            return NotFound("Document not found.");
+        }
+
+        var fileId = document.Value.ExternalRef;
+        var fileBytes = await googleDriveService.DownloadFileAsync(fileId);
+
+        if (fileBytes.Length == 0)
+        {
+            return NotFound("File not found on Google Drive.");
+        }
+
+        var contentType = GetContentType(document.Value.Name);
+
+        Response.Headers.Append("Content-Disposition", "inline");
+        return File(fileBytes, contentType, enableRangeProcessing: true);
+    }
+
+    private static string GetContentType(string? fileName)
+    {
+        var ext = Path.GetExtension(fileName)?.ToLowerInvariant();
+        return ext switch
+        {
+            ".pdf" => "application/pdf",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".gif" => "image/gif",
+            ".webp" => "image/webp",
+            _ => "application/octet-stream"
+        };
     }
     
 
