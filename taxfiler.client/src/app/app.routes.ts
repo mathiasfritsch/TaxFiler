@@ -3,6 +3,7 @@ import { TransactionsComponent } from './transactions/transactions.component';
 import { DocumentsComponent } from "./documents/documents.component";
 import { AccountsComponent } from './accounts/accounts.component';
 import { MigrationsComponent } from './migrations/migrations.component';
+import { KnownBusinessesComponent } from './known-businesses/known-businesses.component';
 
 function getStartOfMonth(): string {
   const date = new Date();
@@ -42,6 +43,11 @@ export const routes: Routes = [
     path: 'accounts/:yearMonth',
     component: AccountsComponent,
     title: 'Konten'
+  },
+  {
+    path: 'known-businesses',
+    component: KnownBusinessesComponent,
+    title: 'Bekannte Unternehmen'
   },
   {
     path: 'migrations',

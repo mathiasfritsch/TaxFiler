@@ -1,0 +1,47 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 500px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.filter-group,
+.operations-group {
+  border: 1px solid var(--h-border-color, #e0e0e0);
+  border-radius: 4px;
+  padding: 1rem;
+}
+
+.filter-group legend,
+.operations-group legend {
+  font-weight: 600;
+  padding: 0 0.5rem;
+}
+
+.operation-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.operation-row hx-select {
+  flex: 1;
+}
+
+.add-operation {
+  margin-top: 0.5rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}

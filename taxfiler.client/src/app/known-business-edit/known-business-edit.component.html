@@ -1,0 +1,40 @@
+<h2>{{ isNew ? 'Bekanntes Unternehmen hinzufügen' : 'Bekanntes Unternehmen bearbeiten' }}</h2>
+
+<form [formGroup]="formGroup" class="form">
+  <div class="form-row">
+    <label for="name">Name</label>
+    <input hx-input fluid id="name" formControlName="name" />
+  </div>
+
+  <fieldset class="filter-group">
+    <legend>Matching-Regeln</legend>
+    <div class="form-row">
+      <label for="transactionSenderFilter">Transaktions-Sender (enthält)</label>
+      <input hx-input fluid id="transactionSenderFilter" formControlName="transactionSenderFilter" />
+    </div>
+    <div class="form-row">
+      <label for="transactionCommentFilter">Transaktionskommentar (enthält)</label>
+      <input hx-input fluid id="transactionCommentFilter" formControlName="transactionCommentFilter" />
+    </div>
+    <div class="form-row">
+      <label for="documentNameFilter">Dokumentname (enthält)</label>
+      <input hx-input fluid id="documentNameFilter" formControlName="documentNameFilter" />
+    </div>
+  </fieldset>
+
+  <fieldset class="operations-group" [formArrayName]="'operations'">
+    <legend>Aktionen</legend>
+    <div *ngFor="let op of operationsArray.controls; let i = index" [formGroupName]="i" class="operation-row">
+      <hx-select formControlName="operationType" [options]="operationTypeOptions" optionLabel="label" optionValue="value" fluid />
+      <button hx-button variant="outlined" severity="danger" type="button" (click)="removeOperation(i)">Entfernen</button>
+    </div>
+    <div class="add-operation">
+      <button hx-button variant="outlined" type="button" (click)="addOperation()">+ Aktion hinzufügen</button>
+    </div>
+  </fieldset>
+</form>
+
+<div class="dialog-actions">
+  <button hx-button variant="outlined" type="button" (click)="onCancelClick()">Abbrechen</button>
+  <button hx-button severity="primary" type="button" (click)="onSaveClick()" [disabled]="isSaving()">Speichern</button>
+</div>

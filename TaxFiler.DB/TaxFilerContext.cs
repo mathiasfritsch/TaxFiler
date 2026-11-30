@@ -32,9 +32,24 @@ namespace TaxFiler.DB
 
         public DbSet<TransactionDocument> TransactionDocuments { get; set; }
 
+        public DbSet<KnownBusiness> KnownBusinesses { get; set; }
+
+        public DbSet<KnownBusinessOperation> KnownBusinessOperations { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<KnownBusinessOperation>(entity =>
+            {
+                entity.HasOne(o => o.KnownBusiness)
+                    .WithMany(b => b.Operations)
+                    .HasForeignKey(o => o.KnownBusinessId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(o => o.OperationType)
+                    .HasConversion<string>();
+            });
 
             modelBuilder.Entity<TransactionDocument>(entity =>
             {
