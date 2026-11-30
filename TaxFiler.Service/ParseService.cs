@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Text.Json;
 using FluentResults;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using TaxFiler.DB;
 using TaxFiler.Model.Llama;
@@ -55,7 +56,26 @@ public class ParseService : IParseService
 
         return Result.Ok(parseResult);
     }
-    
 
-   
+    public async Task<Result<int>> ParseFilesAsync(DateOnly yearMonth)
+    {
+        var documentIds = await _taxFilerContext.Documents
+            .Where(document => !document.Parsed &&
+                               document.InvoiceDateFromFolder.HasValue &&
+                               document.InvoiceDateFromFolder.Value.Year == yearMonth.Year &&
+                               document.InvoiceDateFromFolder.Value.Month == yearMonth.Month)
+            .Select(document => document.Id)
+            .ToListAsync();
+
+        foreach (var documentId in documentIds)
+        {
+            var result = await ParseFilesAsync(documentId);
+            if (result.IsFailed)
+            {
+                return Result.Fail(result.Errors);
+            }
+        }
+
+        return Result.Ok(documentIds.Count);
+    }
 }
