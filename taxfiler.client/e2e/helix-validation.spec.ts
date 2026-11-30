@@ -55,11 +55,12 @@ test('Helix shell renders and the transactions grid loads mocked data', async ({
 
   // 1. The Helix application shell boots (nav rail + topbar + router outlet).
   await expect(page.locator('helix-app-layout')).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('helix-nav-rail')).toBeVisible();
+  const navRail = page.locator('helix-nav-rail');
+  await expect(navRail).toBeVisible();
   await expect(page.locator('helix-topbar')).toBeVisible();
+  await expect(navRail.locator('img[src="assets/images/tax-filer.png"]')).toBeVisible();
 
   // 2. The nav rail renders the configured menu (these labels exist only in the rail).
-  const navRail = page.locator('helix-nav-rail');
   await expect(navRail).toContainText('Transaktionen');
   await expect(navRail).toContainText('Dokumente');
   await expect(navRail).toContainText('Konten');
