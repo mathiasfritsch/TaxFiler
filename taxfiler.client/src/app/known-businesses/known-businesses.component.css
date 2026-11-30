@@ -1,0 +1,10 @@
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 0;
+}
+
+.grid-host {
+  flex: 1;
+  height: calc(100vh - 120px);
+}

@@ -13,6 +13,7 @@ const MENU: HelixRouteMenuItem[] = [
   { label: 'Transaktionen', icon: 'pi pi-list', routerLink: ['/transactions', getStartOfMonth()] },
   { label: 'Dokumente', icon: 'pi pi-file', routerLink: ['/documents', getStartOfMonth()] },
   { label: 'Konten', icon: 'pi pi-wallet', routerLink: ['/accounts', getStartOfMonth()] },
+  { label: 'Unternehmen', icon: 'pi pi-building', routerLink: ['/known-businesses'] },
   { label: 'Migrationen', icon: 'pi pi-database', routerLink: ['/migrations'] },
 ];
 

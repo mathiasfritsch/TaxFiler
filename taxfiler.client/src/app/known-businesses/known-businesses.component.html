@@ -1,0 +1,14 @@
+<div class="toolbar">
+  <button hx-button severity="primary" type="button" (click)="openAddDialog()">
+    + Unternehmen hinzufügen
+  </button>
+</div>
+
+<ag-grid-angular
+  class="grid-host"
+  [theme]="theme"
+  [rowData]="businesses()"
+  [columnDefs]="colDefs"
+  [defaultColDef]="defaultColDef"
+  [localeText]="localeText">
+</ag-grid-angular>

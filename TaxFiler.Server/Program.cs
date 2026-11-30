@@ -27,6 +27,7 @@ public class Program
         builder.Services.AddScoped<IDocumentService, DocumenService>();
         builder.Services.AddScoped<ITransactionService, TransactionService>();
         builder.Services.AddScoped<IAccountService, AccountService>();
+        builder.Services.AddScoped<IKnownBusinessService, KnownBusinessService>();
         builder.Services.AddScoped<ILlamaIndexService, LlamaIndexService>();
         
         // Document Matching Services
