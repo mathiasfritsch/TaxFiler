@@ -112,6 +112,12 @@ public class DocumentsController(
         return await parseService.ParseFilesAsync(documentId);
     }
 
+    [HttpPost("ParseAll/{yearMonth}")]
+    public async Task<Result<int>> ParseAll([FromRoute] DateOnly yearMonth)
+    {
+        return await parseService.ParseFilesAsync(yearMonth);
+    }
+
     [HttpGet("FolderStructure")]
     public async Task<ActionResult<GoogleDriveFolderStructureDto>> GetFolderStructure()
     {
