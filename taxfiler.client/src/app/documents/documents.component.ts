@@ -17,6 +17,7 @@ import {
 import { HxButton } from '@gravionlabs/helix-ui';
 import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
 import { DocumentEditComponent } from '../document-edit/document-edit.component';
+import { DocumentPreviewComponent } from '../document-preview/document-preview.component';
 import { Document } from '../model/document';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -114,6 +115,17 @@ export class DocumentsComponent implements OnInit {
       maxWidth: 120,
     },
     {
+      headerName: 'Preview',
+      cellRenderer: ButtonCellRendererComponent,
+      cellRendererParams: {
+        onClickCallback: (data: any) => this.openPreviewDialog(data),
+        buttonText: 'Preview',
+        enabled: true,
+      },
+      editable: false,
+      maxWidth: 120,
+    },
+    {
       headerName: 'Download',
       field: 'id',
       cellRenderer: (params: any) => {
@@ -186,6 +198,15 @@ export class DocumentsComponent implements OnInit {
       data,
     });
     ref.afterClosed().subscribe(() => this.getDocuments());
+  }
+
+  openPreviewDialog(data: any) {
+    this.dialog.open(DocumentPreviewComponent, {
+      width: '80vw',
+      maxWidth: '95vw',
+      height: '90vh',
+      data: { id: data.id, name: data.name },
+    });
   }
 
   parseDocument(document: Document, button: ButtonCellRendererComponent) {
