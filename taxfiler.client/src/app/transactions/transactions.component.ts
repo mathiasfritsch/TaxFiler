@@ -44,18 +44,31 @@ export class TransactionsComponent implements OnInit {
   readonly theme = helixGridTheme;
   localeText = AG_GRID_LOCALE_DE;
 
+  amountCellStyle = (params: any) => {
+    const base = typeof numberCellStyle === 'function'
+      ? (numberCellStyle as (p: any) => any)(params)
+      : numberCellStyle;
+    if (params.value > 0) {
+      return { ...(base ?? {}), color: 'var(--h-green-700)' };
+    }
+    if (params.value < 0) {
+      return { ...(base ?? {}), color: 'var(--h-red-700)' };
+    }
+    return base ?? null;
+  };
+
   colDefs: ColDef[] = [
     {
       field: 'netAmount',
       headerName: 'Netto',
       valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: numberCellStyle,
+      cellStyle: (params: any) => this.amountCellStyle(params),
     },
     {
       field: 'grossAmount',
       headerName: 'Brutto',
       valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: numberCellStyle,
+      cellStyle: (params: any) => this.amountCellStyle(params),
     },
     {
       field: 'senderReceiver',
