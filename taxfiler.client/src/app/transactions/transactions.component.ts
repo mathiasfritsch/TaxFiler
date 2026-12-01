@@ -12,7 +12,6 @@ import {
   helixGridTheme,
   currencyFormatter,
   numberCellStyle,
-  cetDateTimeFormatter,
 } from '@gravionlabs/helix-ag-grid';
 
 import { HxButton } from '@gravionlabs/helix-ui';
@@ -127,7 +126,9 @@ export class TransactionsComponent implements OnInit {
     {
       field: 'transactionDateTime',
       headerName: 'Datum',
-      valueFormatter: cetDateTimeFormatter,
+      valueFormatter: params => params.value
+        ? new Date(`${params.value}T00:00:00`).toLocaleDateString('de-DE')
+        : '',
     },
     {
       field: 'isSalesTaxRelevant',

@@ -5,7 +5,7 @@ export interface Transaction {
   senderReceiver: string;
   transactionNote: string;
   taxAmount: number;
-  transactionDateTime: Date;
+  transactionDateTime: string;
   isSalesTaxRelevant: boolean;
   isIncomeTaxRelevant: boolean;
   accountId: number;

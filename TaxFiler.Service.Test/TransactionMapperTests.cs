@@ -1,4 +1,5 @@
 using TaxFiler.DB.Model;
+using TaxFiler.Model.Dto;
 using TaxFiler.Service;
 
 namespace TaxFiler.Service.Test;
@@ -6,6 +7,40 @@ namespace TaxFiler.Service.Test;
 [TestFixture]
 public class TransactionMapperTests
 {
+    [Test]
+    public void UpdateTransaction_WithDateOnly_PreservesDateAtUtcMidnight()
+    {
+        var transaction = new Transaction();
+        var dto = new UpdateTransactionDto
+        {
+            TransactionDateTime = new DateOnly(2026, 1, 15),
+            Counterparty = "",
+            TransactionNote = "",
+            TransactionReference = "",
+            SenderReceiver = ""
+        };
+
+        TransactionMapper.UpdateTransaction(transaction, dto);
+
+        Assert.That(transaction.TransactionDateTime,
+            Is.EqualTo(new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc)));
+    }
+
+    [Test]
+    public void TransactionDto_ReturnsTransactionDateAsDateOnly()
+    {
+        var transaction = new Transaction
+        {
+            Account = new Account { Id = 1, Name = "Test Account" },
+            AccountId = 1,
+            TransactionDateTime = new DateTime(2026, 1, 15, 9, 30, 0, DateTimeKind.Utc)
+        };
+
+        var dto = transaction.TransactionDto();
+
+        Assert.That(dto.TransactionDateTime, Is.EqualTo(new DateOnly(2026, 1, 15)));
+    }
+
     [Test]
     public void TransactionDto_WithCorrectTax_IsTaxMismatchIsFalse()
     {

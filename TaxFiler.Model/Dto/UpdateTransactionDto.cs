@@ -6,7 +6,7 @@ public class UpdateTransactionDto
     public required string Counterparty { get; init; }
     public required string TransactionNote { get; init; }
     public required string TransactionReference { get; init; }
-    public DateTime TransactionDateTime { get; init; }
+    public DateOnly TransactionDateTime { get; init; }
     public int Id { get; set; }
     public decimal NetAmount { get; set; }
     public decimal TaxAmount { get; set; }
