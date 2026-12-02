@@ -8,7 +8,7 @@ public class TransactionViewModel
     public string? SenderReceiver { get; init; }
     public string? TransactionNote { get; init; }
     public string? TransactionReference { get; init; }
-    public DateTime TransactionDateTime { get; init; }
+    public DateOnly TransactionDateTime { get; init; }
     public decimal NetAmount { get; init; }
     public decimal TaxAmount { get; init; }
     public decimal TaxRate { get; init; }

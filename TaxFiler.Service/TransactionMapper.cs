@@ -51,7 +51,7 @@ public static class TransactionMapper
             Counterparty = transaction.Counterparty,
             TransactionNote = transaction.TransactionNote,
             TransactionReference = transaction.TransactionReference,
-            TransactionDateTime = transaction.TransactionDateTime,
+            TransactionDateTime = DateOnly.FromDateTime(transaction.TransactionDateTime),
             IsSalesTaxRelevant = transaction.IsSalesTaxRelevant ?? false,
             IsOutgoing = transaction.IsOutgoing,
             IsIncomeTaxRelevant = transaction.IsIncomeTaxRelevant ?? false,
@@ -124,7 +124,14 @@ public static class TransactionMapper
         transaction.NetAmount = transactionDto.NetAmount;
         transaction.TaxAmount = transactionDto.TaxAmount;
         transaction.TaxRate = transactionDto.TaxRate;
-        transaction.TransactionDateTime = transactionDto.TransactionDateTime;
+        transaction.TransactionDateTime = new DateTime(
+            transactionDto.TransactionDateTime.Year,
+            transactionDto.TransactionDateTime.Month,
+            transactionDto.TransactionDateTime.Day,
+            0,
+            0,
+            0,
+            DateTimeKind.Utc);
         transaction.TransactionNote = Truncate(transactionDto.TransactionNote);
         transaction.TransactionReference = Truncate(transactionDto.TransactionReference);
         transaction.Counterparty = Truncate(transactionDto.Counterparty);
