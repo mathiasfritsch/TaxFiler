@@ -47,6 +47,14 @@ export class TransactionsComponent implements OnInit {
     const base = typeof numberCellStyle === 'function'
       ? (numberCellStyle as (p: any) => any)(params)
       : numberCellStyle;
+
+    if (params.data?.isOutgoing === true) {
+      return { ...(base ?? {}), color: 'var(--h-red-700)' };
+    }
+    if (params.data?.isOutgoing === false) {
+      return { ...(base ?? {}), color: 'var(--h-green-700)' };
+    }
+
     if (params.value > 0) {
       return { ...(base ?? {}), color: 'var(--h-green-700)' };
     }

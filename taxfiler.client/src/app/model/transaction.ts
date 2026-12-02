@@ -12,6 +12,7 @@ export interface Transaction {
   accountName: string;
   isTaxMismatch: boolean;
   isTaxMismatchConfirmed: boolean;
+  isOutgoing: boolean;
 
   /** IDs of all documents linked to this transaction, ordered by sequence. */
   documentIds: number[];
