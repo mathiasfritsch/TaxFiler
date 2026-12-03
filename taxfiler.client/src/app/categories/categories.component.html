@@ -1,0 +1,14 @@
+<div class="toolbar">
+  <button hx-button severity="primary" type="button" (click)="openAddDialog()">
+    + Kategorie hinzufügen
+  </button>
+</div>
+
+<ag-grid-angular
+  class="grid-host"
+  [theme]="theme"
+  [rowData]="categories()"
+  [columnDefs]="colDefs"
+  [defaultColDef]="defaultColDef"
+  [localeText]="localeText">
+</ag-grid-angular>

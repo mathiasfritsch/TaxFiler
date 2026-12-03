@@ -243,6 +243,44 @@ public class TransactionMapperTests
         Assert.That(dto.IsTaxMismatch, Is.False, "Confirmed tax mismatch should not show as error");
         Assert.That(dto.IsTaxMismatchConfirmed, Is.True, "Confirmation flag should be preserved");
     }
+
+    [Test]
+    public void TransactionDto_WithCategory_MapsCategoryFields()
+    {
+        var transaction = new Transaction
+        {
+            Id = 1,
+            GrossAmount = 100.00m,
+            CategoryId = 2,
+            Category = new Category { Id = 2, Name = "Hotel" },
+            AccountId = 1,
+            Account = new Account { Id = 1, Name = "Test Account" }
+        };
+
+        var dto = transaction.TransactionDto();
+
+        Assert.That(dto.CategoryId, Is.EqualTo(2));
+        Assert.That(dto.CategoryName, Is.EqualTo("Hotel"));
+    }
+
+    [Test]
+    public void UpdateTransaction_WithCategory_UpdatesCategoryId()
+    {
+        var transaction = new Transaction { CategoryId = null };
+        var dto = new UpdateTransactionDto
+        {
+            TransactionDateTime = new DateOnly(2026, 1, 15),
+            Counterparty = "",
+            TransactionNote = "",
+            TransactionReference = "",
+            SenderReceiver = "",
+            CategoryId = 4
+        };
+
+        TransactionMapper.UpdateTransaction(transaction, dto);
+
+        Assert.That(transaction.CategoryId, Is.EqualTo(4));
+    }
     
     [Test]
     public void ToTransaction_WithLongStrings_TruncatesTo200Characters()

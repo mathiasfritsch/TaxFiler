@@ -37,6 +37,10 @@
     <label for="account">Konto</label>
     <hx-select fluid [options]="accounts()" optionLabel="name" optionValue="id" inputId="account" formControlName="accountId" placeholder="Konto wählen" />
   </div>
+  <div class="form-row">
+    <label for="category">Kategorie</label>
+    <hx-select fluid [options]="categories()" optionLabel="name" optionValue="id" inputId="category" formControlName="categoryId" placeholder="Kategorie wählen" />
+  </div>
 </form>
 
 <div class="linked-documents">

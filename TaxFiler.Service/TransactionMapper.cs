@@ -60,6 +60,8 @@ public static class TransactionMapper
             AccountName = transaction.Account.Name,
             IsTaxMismatch = CalculateTaxMismatch(transaction),
             IsTaxMismatchConfirmed = transaction.IsTaxMismatchConfirmed,
+            CategoryId = transaction.CategoryId,
+            CategoryName = transaction.Category?.Name,
             Documents = documents,
             DocumentIds = documents.Select(d => d.DocumentId).ToList(),
             DocumentId = documents.FirstOrDefault()?.DocumentId,
@@ -138,5 +140,6 @@ public static class TransactionMapper
         transaction.SenderReceiver = Truncate(transactionDto.SenderReceiver);
         transaction.AccountId = transactionDto.AccountId ?? transaction.AccountId;
         transaction.IsTaxMismatchConfirmed = transactionDto.IsTaxMismatchConfirmed;
+        transaction.CategoryId = transactionDto.CategoryId;
     }
 }

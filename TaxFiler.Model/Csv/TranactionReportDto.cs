@@ -20,6 +20,9 @@ public partial class TranactionReportDto
     [CsvColumn("Transaktionsreferenz", Index = 7)]
     public required string TransactionReference { get; set; }
 
+    [CsvColumn("Kategorie", Index = 8)]
+    public string? CategoryName { get; set; }
+
     [CsvColumn("Buchungsdatum", Index = 0)]
     [CsvFormat("yyyy-MM-dd")]
     public DateTime TransactionDateTime { get; set; }

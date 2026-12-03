@@ -90,6 +90,10 @@ export class TransactionsComponent implements OnInit {
       headerName: 'Konto',
     },
     {
+      field: 'categoryName',
+      headerName: 'Kategorie',
+    },
+    {
       field: 'documentNames',
       headerName: 'Dokument',
       valueFormatter: (params: any) =>

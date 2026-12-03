@@ -87,6 +87,7 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
         var transactions = await taxFilerContext
             .Transactions.Include(t => t.TransactionDocuments).ThenInclude(td => td.Document)
             .Include(t => t.Account)
+            .Include(t => t.Category)
             .Where(t => t.TransactionDateTime >= startOfMonth && t.TransactionDateTime <= endOfMonth
                                                               && (t.IsSalesTaxRelevant == true ||
                                                                   t.IsIncomeTaxRelevant == true))
@@ -110,7 +111,8 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
                     ? $"Rechnungseingang/{PrimaryDocument(t)?.Name}"
                     : $"Rechnungsausgang/{PrimaryDocument(t)?.Name}",
                 SenderReceiver = t.SenderReceiver,
-                AccountName = t.Account.Name
+                AccountName = t.Account.Name,
+                CategoryName = t.Category?.Name
             }
         ).ToList();
     }
@@ -178,8 +180,8 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
             worksheet.Cell(row, 6).Value = item.TaxRate;
             worksheet.Cell(row, 7).Value = item.TaxAmount;
             worksheet.Cell(row, 7).Style.NumberFormat.Format = CurrencyFormat;
-            // "Kategorie" (column 8) and "Bemerkung" (column 9) are filled in
-            // manually afterwards, so they are left empty here.
+            worksheet.Cell(row, 8).Value = item.CategoryName;
+            // "Bemerkung" (column 9) remains available for manual notes.
             worksheet.Cell(row, 10).Value = item.AccountName;
             row++;
         }
@@ -260,6 +262,7 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
             .Transactions
             .Include(t => t.TransactionDocuments).ThenInclude(td => td.Document)
             .Include(t => t.Account)
+            .Include(t => t.Category)
             .Where(t => t.TransactionDateTime.Year == yearMonth.Year && t.TransactionDateTime.Month == yearMonth.Month);
 
         if (accountId.HasValue)
@@ -276,6 +279,7 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
         var transaction = await taxFilerContext.Transactions
             .Include(t => t.TransactionDocuments).ThenInclude(td => td.Document)
             .Include(a => a.Account)
+            .Include(t => t.Category)
             .SingleAsync(t => t.Id == transactionId);
         return transaction.TransactionDto();
     }

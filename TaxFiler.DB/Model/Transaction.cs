@@ -29,6 +29,10 @@ public class Transaction
     public int? TaxYear { get; set; } = 0;
     public bool IsTaxMismatchConfirmed { get; set; } = false;
 
+    [ForeignKey(nameof(Category))]
+    public int? CategoryId { get; set; }
+    public Category? Category { get; set; }
+
     public string SenderReceiver { get; set; }
 
     /// <summary>
