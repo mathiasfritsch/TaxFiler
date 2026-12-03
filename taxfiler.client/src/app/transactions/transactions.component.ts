@@ -99,7 +99,7 @@ export class TransactionsComponent implements OnInit {
       field: 'taxAmount',
       headerName: 'Steuer',
       valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: numberCellStyle,
+      cellStyle: (params: any) => this.amountCellStyle(params),
     },
     {
       field: 'isTaxMismatch',

@@ -16,6 +16,7 @@ test.describe('Transactions Page', () => {
       documentName: "Rechnung_Müller_R-2026-001.pdf",
       taxAmount: 190.00,
       transactionDateTime: "2026-01-15T09:30:00",
+      isOutgoing: false,
       isSalesTaxRelevant: true,
       isIncomeTaxRelevant: true,
       documentId: 101,
@@ -31,6 +32,7 @@ test.describe('Transactions Page', () => {
       documentName: "Beleg_Schmidt_BS-456.pdf",
       taxAmount: 47.60,
       transactionDateTime: "2026-01-12T14:22:00",
+      isOutgoing: false,
       isSalesTaxRelevant: true,
       isIncomeTaxRelevant: true,
       documentId: 102,
@@ -46,6 +48,7 @@ test.describe('Transactions Page', () => {
       documentName: null,
       taxAmount: -14.25,
       transactionDateTime: "2026-01-10T16:45:00",
+      isOutgoing: true,
       isSalesTaxRelevant: true,
       isIncomeTaxRelevant: true,
       documentId: null,
@@ -67,6 +70,22 @@ test.describe('Transactions Page', () => {
     await page.goto(transactionsUrl);
   });
 
+  test('should use the transaction outgoing state for tax amount color', async ({ page }) => {
+    await expect(page.locator('[data-id="transactions-grid"]')).toBeVisible();
+
+    for (const sender of ["Müller GmbH & Co. KG", "Büroausstattung Schmidt", "Tankstelle Aral"]) {
+      const row = page.locator('[role="row"]').filter({ hasText: sender });
+      const colors = await Promise.all(
+        ['netAmount', 'grossAmount', 'taxAmount'].map(async column => {
+          const cell = row.locator(`[col-id="${column}"]`);
+          await expect(cell).toBeVisible();
+          return cell.evaluate(element => getComputedStyle(element).color);
+        })
+      );
+
+      expect(new Set(colors).size).toBe(1);
+    }
+  });
 
   test('should display correct number of transactions from test data', async ({ page }, testInfo) => {
     // Wait for the grid to load
