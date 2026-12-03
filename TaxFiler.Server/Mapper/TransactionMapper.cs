@@ -25,6 +25,8 @@ public static class TransactionMapper
             AccountId = transaction.AccountId,
             AccountName = transaction.AccountName,
             IsTaxMismatch = transaction.IsTaxMismatch,
+            CategoryId = transaction.CategoryId,
+            CategoryName = transaction.CategoryName,
             DocumentIds = transaction.DocumentIds,
             DocumentNames = transaction.Documents
                 .Select(d => d.Document?.Name)

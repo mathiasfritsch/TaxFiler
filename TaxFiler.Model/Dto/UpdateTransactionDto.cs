@@ -17,4 +17,5 @@ public class UpdateTransactionDto
     public required string SenderReceiver { get; set; }
     public int? AccountId { get; set; }
     public bool IsTaxMismatchConfirmed { get; set; }
+    public int? CategoryId { get; set; }
 }

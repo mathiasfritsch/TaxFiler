@@ -1,0 +1,8 @@
+.toolbar {
+  margin-bottom: 12px;
+}
+
+.grid-host {
+  height: calc(100vh - 220px);
+  min-height: 360px;
+}

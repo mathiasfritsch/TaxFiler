@@ -6,6 +6,7 @@ import { HxInput, HxInputNumber, HxCheckbox, HxSelect, HxButton } from '@gravion
 import { Document } from '../model/document';
 import { Transaction, TransactionDocumentLink } from '../model/transaction';
 import { Account } from '../model/account';
+import { Category } from '../model/category';
 
 interface LinkedDocument {
   documentId: number;
@@ -33,6 +34,7 @@ export class TransactionEditComponent implements OnInit {
   documentSearchControl = new FormControl<Document | null>(null);
 
   readonly accounts = signal<Account[]>([]);
+  readonly categories = signal<Category[]>([]);
   readonly linkedDocuments = signal<LinkedDocument[]>([]);
   readonly allDocuments = signal<Document[]>([]);
   readonly availableDocuments = computed(() => {
@@ -55,7 +57,8 @@ export class TransactionEditComponent implements OnInit {
       transactionDateTime: new FormControl(transaction.transactionDateTime),
       isSalesTaxRelevant: new FormControl(transaction.isSalesTaxRelevant),
       isIncomeTaxRelevant: new FormControl(transaction.isIncomeTaxRelevant),
-      accountId: new FormControl(transaction.accountId)
+      accountId: new FormControl(transaction.accountId),
+      categoryId: new FormControl(transaction.categoryId)
     });
 
     this.documentSearchControl.valueChanges.subscribe(doc => {
@@ -81,7 +84,8 @@ export class TransactionEditComponent implements OnInit {
       transactionDateTime: v.transactionDateTime,
       isSalesTaxRelevant: v.isSalesTaxRelevant,
       isIncomeTaxRelevant: v.isIncomeTaxRelevant,
-      accountId: v.accountId
+      accountId: v.accountId,
+      categoryId: v.categoryId
     };
 
     this.http.post('/api/transactions/updatetransaction', updatedTransaction).subscribe({
@@ -94,6 +98,7 @@ export class TransactionEditComponent implements OnInit {
     this.getLinkedDocuments();
     this.getAllDocuments();
     this.getAccounts();
+    this.getCategories();
   }
 
   getAllDocuments() {
@@ -120,6 +125,13 @@ export class TransactionEditComponent implements OnInit {
     this.http.get<Account[]>(`/api/accounts/getaccounts`).subscribe({
       next: accounts => this.accounts.set(accounts ?? []),
       error: error => console.error('There was an error fetching accounts!', error)
+    });
+  }
+
+  getCategories() {
+    this.http.get<Category[]>(`/api/categories`).subscribe({
+      next: categories => this.categories.set(categories ?? []),
+      error: error => console.error('There was an error fetching categories!', error)
     });
   }
 

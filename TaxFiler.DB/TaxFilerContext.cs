@@ -36,6 +36,8 @@ namespace TaxFiler.DB
 
         public DbSet<KnownBusinessOperation> KnownBusinessOperations { get; set; }
 
+        public DbSet<Category> Categories { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -49,6 +51,15 @@ namespace TaxFiler.DB
 
                 entity.Property(o => o.OperationType)
                     .HasConversion<string>();
+            });
+
+
+            modelBuilder.Entity<Transaction>(entity =>
+            {
+                entity.HasOne(t => t.Category)
+                    .WithMany(c => c.Transactions)
+                    .HasForeignKey(t => t.CategoryId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<TransactionDocument>(entity =>

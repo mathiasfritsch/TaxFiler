@@ -18,6 +18,8 @@ public class TransactionViewModel
     public int AccountId { get; init; }
     public required string AccountName { get; init; }
     public bool IsTaxMismatch { get; init; }
+    public int? CategoryId { get; init; }
+    public string? CategoryName { get; init; }
 
     /// <summary>IDs of all documents linked to this transaction, ordered by sequence.</summary>
     public IReadOnlyList<int> DocumentIds { get; init; } = new List<int>();

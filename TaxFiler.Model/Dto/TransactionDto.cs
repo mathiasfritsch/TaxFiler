@@ -19,6 +19,8 @@ public class TransactionDto
     public required string AccountName { get; init; }
     public bool IsTaxMismatch { get; init; }
     public bool IsTaxMismatchConfirmed { get; init; }
+    public int? CategoryId { get; init; }
+    public string? CategoryName { get; init; }
 
     /// <summary>
     /// All documents linked to this transaction, ordered by sequence.

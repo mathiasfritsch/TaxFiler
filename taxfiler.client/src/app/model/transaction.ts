@@ -13,6 +13,8 @@ export interface Transaction {
   isTaxMismatch: boolean;
   isTaxMismatchConfirmed: boolean;
   isOutgoing: boolean;
+  categoryId: number | null;
+  categoryName: string | null;
 
   /** IDs of all documents linked to this transaction, ordered by sequence. */
   documentIds: number[];

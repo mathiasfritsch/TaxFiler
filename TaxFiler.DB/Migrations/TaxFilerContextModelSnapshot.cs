@@ -16,7 +16,7 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261130084218_AddKnownBusinesses";
+    public override string LastMigrationId => "20261203124708_AddCategories";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -42,6 +42,24 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Accounts");
+            });
+
+        modelBuilder.Entity("TaxFiler.DB.Model.Category", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.ToTable("Categories");
             });
 
         modelBuilder.Entity("TaxFiler.DB.Model.Document", b =>
@@ -165,6 +183,9 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
                 b.Property<int>("AccountId")
                     .HasColumnType("integer");
 
+                b.Property<int?>("CategoryId")
+                    .HasColumnType("integer");
+
                 b.Property<string>("Counterparty")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -220,6 +241,8 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("AccountId");
+
+                b.HasIndex("CategoryId");
 
                 b.ToTable("Transactions");
             });
@@ -281,7 +304,14 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.HasOne("TaxFiler.DB.Model.Category", "Category")
+                    .WithMany("Transactions")
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.Navigation("Account");
+
+                b.Navigation("Category");
             });
 
         modelBuilder.Entity("TaxFiler.DB.Model.TransactionDocument", b =>
@@ -301,6 +331,11 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
                 b.Navigation("Document");
 
                 b.Navigation("Transaction");
+            });
+
+        modelBuilder.Entity("TaxFiler.DB.Model.Category", b =>
+            {
+                b.Navigation("Transactions");
             });
 
         modelBuilder.Entity("TaxFiler.DB.Model.Document", b =>

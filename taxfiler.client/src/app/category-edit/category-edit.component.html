@@ -1,0 +1,13 @@
+<h1>Kategorie bearbeiten</h1>
+
+<form [formGroup]="formGroup" class="form">
+  <div class="form-row">
+    <label for="name">Name</label>
+    <input hx-input fluid id="name" formControlName="name" />
+  </div>
+</form>
+
+<div class="dialog-actions">
+  <button hx-button variant="outlined" type="button" (click)="onCancelClick()">Abbrechen</button>
+  <button hx-button severity="primary" type="button" (click)="onSaveClick()">Speichern</button>
+</div>
