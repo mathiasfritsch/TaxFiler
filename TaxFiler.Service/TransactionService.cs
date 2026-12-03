@@ -210,6 +210,8 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
     {
         try
         {
+            var newTransactions = new List<Transaction>();
+
             foreach (var transaction in transactions)
             {
                 if (taxFilerContext.Transactions.Any(t => t.TransactionDateTime == transaction.BookingDate
@@ -224,7 +226,17 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
                 transactionDb.IsOutgoing = transactionDb.GrossAmount < 0;
                 transactionDb.GrossAmount = Math.Abs(transactionDb.GrossAmount);
 
-                taxFilerContext.Transactions.Add(transactionDb);
+                newTransactions.Add(transactionDb);
+            }
+
+            if (newTransactions.Count > 0)
+            {
+                await ApplyBusinessOperationsAsync(newTransactions);
+
+                foreach (var t in newTransactions)
+                {
+                    taxFilerContext.Transactions.Add(t);
+                }
             }
 
             await taxFilerContext.SaveChangesAsync();
@@ -514,6 +526,75 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
             transaction.NetAmount = subTotal.GetValueOrDefault();
             transaction.TaxAmount = taxAmount.GetValueOrDefault();
             transaction.TaxRate = taxRate.GetValueOrDefault();
+        }
+    }
+
+    /// <summary>
+    /// Loads all KnownBusiness rules and applies matching operations to the given
+    /// transactions. A transaction matches a business when every non-null filter set
+    /// on the business matches the corresponding transaction field (case-insensitive
+    /// substring match). Matched operations set IsIncomeTaxRelevant and/or
+    /// IsSalesTaxRelevant to true on the transaction.
+    /// </summary>
+    private async Task ApplyBusinessOperationsAsync(IEnumerable<Transaction> transactions)
+    {
+        var knownBusinesses = await taxFilerContext.KnownBusinesses
+            .Include(b => b.Operations)
+            .ToListAsync();
+
+        if (knownBusinesses.Count == 0)
+            return;
+
+        foreach (var transaction in transactions)
+        {
+            foreach (var business in knownBusinesses)
+            {
+                if (MatchesBusiness(transaction, business))
+                {
+                    ApplyKnownBusinessOperations(transaction, business.Operations);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns true when the transaction satisfies every non-null filter defined on
+    /// the KnownBusiness (case-insensitive substring match).
+    /// </summary>
+    private static bool MatchesBusiness(Transaction transaction, KnownBusiness business)
+    {
+        if (business.TransactionSenderFilter != null &&
+            !transaction.SenderReceiver.Contains(business.TransactionSenderFilter, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (business.TransactionCommentFilter != null &&
+            !transaction.TransactionNote.Contains(business.TransactionCommentFilter, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Applies the given KnownBusiness operations to the transaction.
+    /// </summary>
+    private static void ApplyKnownBusinessOperations(Transaction transaction,
+        IEnumerable<KnownBusinessOperation> operations)
+    {
+        foreach (var operation in operations)
+        {
+            switch (operation.OperationType)
+            {
+                case KnownBusinessOperationType.SetIncomeTaxRelevant:
+                    transaction.IsIncomeTaxRelevant = true;
+                    break;
+                case KnownBusinessOperationType.SetSalesTaxRelevant:
+                    transaction.IsSalesTaxRelevant = true;
+                    break;
+            }
         }
     }
 }
