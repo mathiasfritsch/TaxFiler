@@ -42,6 +42,7 @@ export class TransactionsComponent implements OnInit {
   readonly yearMonth = signal<string | null>(null);
   readonly accountId = signal<number | null>(null);
   readonly isAutoAssigning = signal(false);
+  readonly isFullView = signal(false);
 
   readonly incomingSum = computed(() => {
     const rows = this.transactions().filter(t => t.isIncomeTaxRelevant && !t.isOutgoing);
@@ -87,7 +88,109 @@ export class TransactionsComponent implements OnInit {
     return base ?? null;
   };
 
-  colDefs: ColDef[] = [
+  private readonly compactColDefs: ColDef[] = [
+    {
+      field: 'transactionDateTime',
+      headerName: 'Datum',
+      valueFormatter: params => params.value
+        ? new Date(`${params.value}T00:00:00`).toLocaleDateString('de-DE')
+        : '',
+      maxWidth: 110,
+    },
+    {
+      headerName: 'Betrag',
+      cellRenderer: (params: any) => {
+        const fmt = (val: number | null) =>
+          val != null
+            ? new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val)
+            : '–';
+        const d = params.data;
+        const color = d?.isOutgoing ? 'var(--h-red-700)' : 'var(--h-green-700)';
+        return `<div class="betrag-cell" style="color:${color}">
+          <span class="betrag-row"><span class="betrag-label">Brutto</span><span class="betrag-value">${fmt(d?.grossAmount)}</span></span>
+          <span class="betrag-row"><span class="betrag-label">Netto</span><span class="betrag-value">${fmt(d?.netAmount)}</span></span>
+          <span class="betrag-row"><span class="betrag-label">Steuer</span><span class="betrag-value">${fmt(d?.taxAmount)}</span></span>
+        </div>`;
+      },
+      minWidth: 160,
+      autoHeight: true,
+    },
+    {
+      field: 'senderReceiver',
+      headerName: 'Sender/Empfänger',
+    },
+    {
+      field: 'transactionNote',
+      headerName: 'Kommentar',
+    },
+    {
+      field: 'categoryName',
+      headerName: 'Kategorie',
+    },
+    {
+      field: 'documentNames',
+      headerName: 'Dokument',
+      valueFormatter: (params: any) =>
+        Array.isArray(params.value) ? params.value.join(', ') : (params.value ?? ''),
+    },
+    {
+      headerName: 'Status',
+      cellRenderer: (params: any) => {
+        const taxMismatch = params.data?.isTaxMismatch;
+        const salesTax = params.data?.isSalesTaxRelevant;
+        const incomeTax = params.data?.isIncomeTaxRelevant;
+        let badges = '';
+        if (taxMismatch) {
+          badges += `<span class="status-badge status-warn" title="Steuerfehler">⚠️ Steuerfehler</span>`;
+        }
+        if (salesTax) {
+          badges += `<span class="status-badge status-ok" title="Umsatzsteuerrelevant">USt</span>`;
+        }
+        if (incomeTax) {
+          badges += `<span class="status-badge status-ok" title="Einkommenssteuerrelevant">ESt</span>`;
+        }
+        return `<div class="status-cell">${badges || '–'}</div>`;
+      },
+      minWidth: 100,
+      maxWidth: 140,
+      autoHeight: true,
+      onCellClicked: (params: CellClickedEvent) => {
+        if (params.data?.isTaxMismatch === true) {
+          const updatedTransaction = { ...params.data, isTaxMismatchConfirmed: true };
+          this.http.post('/api/transactions/updateTransaction', updatedTransaction).subscribe({
+            next: () => this.getTransactions(this.yearMonth()),
+            error: () => this.getTransactions(this.yearMonth()),
+          });
+        }
+      },
+    },
+    {
+      headerName: 'Edit',
+      cellRenderer: ButtonCellRendererComponent,
+      cellRendererParams: {
+        onClickCallback: (data: any) => this.openEditDialog(data),
+        buttonText: 'Edit',
+        enabled: true,
+        dataId: 'button-edit',
+      },
+      editable: false,
+      maxWidth: 80,
+    },
+    {
+      headerName: 'Delete',
+      cellRenderer: ButtonCellRendererComponent,
+      cellRendererParams: {
+        onClickCallback: (data: any, button: any) => this.deleteTransaction(data, button),
+        buttonText: 'Delete',
+        enabled: true,
+        dataId: 'button-delete',
+      },
+      editable: false,
+      maxWidth: 90,
+    },
+  ];
+
+  private readonly fullColDefs: ColDef[] = [
     {
       field: 'netAmount',
       headerName: 'Netto',
@@ -203,6 +306,10 @@ export class TransactionsComponent implements OnInit {
     }
   ];
 
+  get colDefs(): ColDef[] {
+    return this.isFullView() ? this.fullColDefs : this.compactColDefs;
+  }
+
   defaultColDef = {
     flex: 1,
     filter: true,
@@ -220,11 +327,18 @@ export class TransactionsComponent implements OnInit {
   ngOnInit() {
     combineLatest([this.route.paramMap, this.route.queryParams]).subscribe(([params, queryParams]) => {
       const yearMonth = params.get('yearMonth');
+      const transactionId = params.get('transactionId');
       const accountId = queryParams['accountId'] ? parseInt(queryParams['accountId'], 10) : null;
       this.yearMonth.set(yearMonth);
       this.accountId.set(accountId);
       if (yearMonth) {
         this.getTransactions(yearMonth);
+      }
+      if (transactionId) {
+        this.http.get<any>(`/api/transactions/GetTransaction/${transactionId}`).subscribe({
+          next: response => this.openEditDialog(response),
+          error: error => console.error('Error fetching transaction for modal:', error),
+        });
       }
     });
   }
@@ -304,6 +418,10 @@ export class TransactionsComponent implements OnInit {
       next: () => console.log('Transaction updated successfully'),
       error: () => this.getTransactions(this.yearMonth())
     });
+  }
+
+  toggleView() {
+    this.isFullView.update(v => !v);
   }
 
   async autoAssignDocuments(): Promise<void> {

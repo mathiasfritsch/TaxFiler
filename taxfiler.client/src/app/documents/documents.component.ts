@@ -108,7 +108,7 @@ export class DocumentsComponent implements OnInit {
           return '<span class="no-transaction">–</span>';
         }
         return ids
-          .map(id => `<a href="/transactions/${ym}" class="transaction-link" title="Transaktion ${id}">${id}</a>`)
+          .map(id => `<a href="/transactions/${ym}/${id}" class="transaction-link" title="Transaktion ${id}">${id}</a>`)
           .join(', ');
       },
       cellRendererParams: { yearMonth: null as string | null },
