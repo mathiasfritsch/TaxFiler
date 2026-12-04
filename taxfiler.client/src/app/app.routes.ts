@@ -26,6 +26,11 @@ export const routes: Routes = [
     title: 'Transaktionen'
   },
   {
+    path: 'transactions/:yearMonth/:transactionId',
+    component: TransactionsComponent,
+    title: 'Transaktionen'
+  },
+  {
     path: 'documents/:yearMonth',
     component: DocumentsComponent,
     title: 'Dokumente'

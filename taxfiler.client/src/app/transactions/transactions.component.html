@@ -5,6 +5,14 @@
 
   <span class="spacer"></span>
 
+  <button
+    hx-button
+    variant="outlined"
+    size="small"
+    (click)="toggleView()"
+    data-id="toggle-view-button">
+    {{ isFullView() ? 'Kompaktansicht' : 'Vollansicht' }}
+  </button>
   <button hx-button severity="primary" (click)="autoAssignDocuments()" [disabled]="isAutoAssigning()" data-id="auto-assign-button">
     Auto-Assign Documents
   </button>
