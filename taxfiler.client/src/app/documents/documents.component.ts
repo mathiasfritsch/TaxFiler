@@ -4,7 +4,7 @@ import { ColDef } from 'ag-grid-community';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import {
   helixGridTheme,
@@ -19,6 +19,7 @@ import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell
 import { DocumentEditComponent } from '../document-edit/document-edit.component';
 import { DocumentPreviewComponent } from '../document-preview/document-preview.component';
 import { Document } from '../model/document';
+import { SearchService } from '../search.service';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -37,6 +38,8 @@ export class DocumentsComponent implements OnInit {
 
   readonly theme = helixGridTheme;
   localeText = AG_GRID_LOCALE_DE;
+
+  readonly searchService = inject(SearchService);
 
   colDefs: ColDef[] = [
     {
