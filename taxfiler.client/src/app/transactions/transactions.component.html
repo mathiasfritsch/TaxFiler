@@ -13,6 +13,31 @@
   <input type="file" #fileInput hidden (change)="onFileSelected($event)" />
 </div>
 
+<table class="summary-table" data-id="income-tax-summary">
+  <thead>
+    <tr>
+      <th></th>
+      <th>Netto</th>
+      <th>Brutto</th>
+      <th>Steuer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="incoming-row">
+      <td class="row-label">Einnahmen</td>
+      <td>{{ incomingSum().netAmount | currency:'EUR':'symbol':'1.2-2':'de' }}</td>
+      <td>{{ incomingSum().grossAmount | currency:'EUR':'symbol':'1.2-2':'de' }}</td>
+      <td>{{ incomingSum().taxAmount | currency:'EUR':'symbol':'1.2-2':'de' }}</td>
+    </tr>
+    <tr class="outgoing-row">
+      <td class="row-label">Ausgaben</td>
+      <td>{{ outgoingSum().netAmount | currency:'EUR':'symbol':'1.2-2':'de' }}</td>
+      <td>{{ outgoingSum().grossAmount | currency:'EUR':'symbol':'1.2-2':'de' }}</td>
+      <td>{{ outgoingSum().taxAmount | currency:'EUR':'symbol':'1.2-2':'de' }}</td>
+    </tr>
+  </tbody>
+</table>
+
 <ag-grid-angular
   data-id="transactions-grid"
   class="grid-host"
