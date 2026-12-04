@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ColDef, CellValueChangedEvent, CellClickedEvent } from 'ag-grid-community';
@@ -8,6 +8,7 @@ import { combineLatest, firstValueFrom } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatDialog } from '@angular/material/dialog';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
+import { CurrencyPipe } from '@angular/common';
 import {
   helixGridTheme,
   currencyFormatter,
@@ -32,6 +33,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   imports: [
     AgGridAngular,
     HxButton,
+    CurrencyPipe,
   ]
 })
 export class TransactionsComponent implements OnInit {
@@ -39,6 +41,24 @@ export class TransactionsComponent implements OnInit {
   readonly yearMonth = signal<string | null>(null);
   readonly accountId = signal<number | null>(null);
   readonly isAutoAssigning = signal(false);
+
+  readonly incomingSum = computed(() => {
+    const rows = this.transactions().filter(t => t.isIncomeTaxRelevant && !t.isOutgoing);
+    return {
+      netAmount: rows.reduce((s, t) => s + (t.netAmount ?? 0), 0),
+      grossAmount: rows.reduce((s, t) => s + (t.grossAmount ?? 0), 0),
+      taxAmount: rows.reduce((s, t) => s + (t.taxAmount ?? 0), 0),
+    };
+  });
+
+  readonly outgoingSum = computed(() => {
+    const rows = this.transactions().filter(t => t.isIncomeTaxRelevant && t.isOutgoing);
+    return {
+      netAmount: rows.reduce((s, t) => s + (t.netAmount ?? 0), 0),
+      grossAmount: rows.reduce((s, t) => s + (t.grossAmount ?? 0), 0),
+      taxAmount: rows.reduce((s, t) => s + (t.taxAmount ?? 0), 0),
+    };
+  });
 
   readonly theme = helixGridTheme;
   localeText = AG_GRID_LOCALE_DE;
