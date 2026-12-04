@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ColDef, AllCommunityModule, ModuleRegistry, CellClickedEvent } from 'ag-grid-community';
@@ -9,6 +9,7 @@ import { HxButton } from '@gravionlabs/helix-ui';
 import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
 import { KnownBusiness, OPERATION_TYPE_LABELS } from '../model/known-business';
 import { KnownBusinessEditComponent } from '../known-business-edit/known-business-edit.component';
+import { SearchService } from '../search.service';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -24,6 +25,7 @@ export class KnownBusinessesComponent implements OnInit {
   readonly businesses = signal<KnownBusiness[]>([]);
   readonly theme = helixGridTheme;
   readonly localeText = AG_GRID_LOCALE_DE;
+  readonly searchService = inject(SearchService);
 
   colDefs: ColDef[] = [
     { field: 'id', headerName: 'ID', width: 80 },

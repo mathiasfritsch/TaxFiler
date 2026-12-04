@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AgGridAngular } from 'ag-grid-angular';
 import { AllCommunityModule, CellClickedEvent, ColDef, ModuleRegistry } from 'ag-grid-community';
@@ -9,6 +9,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
 import { Category } from '../model/category';
 import { CategoryEditComponent } from '../category-edit/category-edit.component';
+import { SearchService } from '../search.service';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -24,6 +25,7 @@ export class CategoriesComponent implements OnInit {
   readonly categories = signal<Category[]>([]);
   readonly theme = helixGridTheme;
   readonly localeText = AG_GRID_LOCALE_DE;
+  readonly searchService = inject(SearchService);
 
   colDefs: ColDef[] = [
     { field: 'id', headerName: 'ID', width: 80 },

@@ -1,6 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { HelixAppLayout } from '@gravionlabs/helix-shell';
 import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
+import { SearchService } from './search.service';
 
 function getStartOfMonth(): string {
   const date = new Date();
@@ -28,4 +29,9 @@ const MENU: HelixRouteMenuItem[] = [
 })
 export class AppComponent {
   readonly menu = MENU;
+  private readonly searchService = inject(SearchService);
+
+  onSearch(text: string): void {
+    this.searchService.setSearchText(text);
+  }
 }
