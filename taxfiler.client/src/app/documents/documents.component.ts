@@ -16,6 +16,7 @@ import {
 
 import { HxButton } from '@gravionlabs/helix-ui';
 import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
+import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { DocumentEditComponent } from '../document-edit/document-edit.component';
 import { DocumentPreviewComponent } from '../document-preview/document-preview.component';
 import { Document } from '../model/document';
@@ -35,13 +36,101 @@ export class DocumentsComponent implements OnInit {
   readonly documents = signal<Document[]>([]);
   readonly yearMonth = signal<string | null>(null);
   readonly isParsingAll = signal(false);
+  readonly isFullView = signal(false);
 
   readonly theme = helixGridTheme;
   localeText = AG_GRID_LOCALE_DE;
 
   readonly searchService = inject(SearchService);
 
-  colDefs: ColDef[] = [
+  private readonly compactColDefs: ColDef[] = [
+    {
+      field: 'name',
+      headerName: 'Name',
+      filter: true,
+      minWidth: 160,
+    },
+    {
+      headerName: 'Betrag',
+      cellRenderer: (params: any) => {
+        const fmt = (val: number | null) =>
+          val != null ? new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val) : '–';
+        const fmtPct = (val: number | null) =>
+          val != null ? `${val}%` : '–';
+        const d = params.data;
+        return `<div class="betrag-cell">
+          <span class="betrag-row"><span class="betrag-label">Brutto</span><span class="betrag-value">${fmt(d?.total)}</span></span>
+          <span class="betrag-row"><span class="betrag-label">Netto</span><span class="betrag-value">${fmt(d?.subTotal)}</span></span>
+          <span class="betrag-row"><span class="betrag-label">Steuer</span><span class="betrag-value">${fmt(d?.taxAmount)} (${fmtPct(d?.taxRate)})</span></span>
+          ${d?.skonto != null ? `<span class="betrag-row"><span class="betrag-label">Skonto</span><span class="betrag-value">${fmt(d?.skonto)}</span></span>` : ''}
+        </div>`;
+      },
+      minWidth: 190,
+      autoHeight: true,
+      wrapText: true,
+    },
+    {
+      field: 'invoiceDate',
+      headerName: 'Rechnungsdatum',
+      filter: true,
+      valueFormatter: cetDateFormatter,
+      minWidth: 140,
+    },
+    {
+      field: 'invoiceNumber',
+      headerName: 'Rechnungsnummer',
+      minWidth: 140,
+    },
+    {
+      headerName: 'Status',
+      cellRenderer: (params: any) => {
+        const parsed = params.data?.parsed;
+        const unconnected = params.data?.unconnected;
+        const parsedIcon = parsed
+          ? `<span class="status-badge status-ok" title="Geparst"><i class="pi pi-check-circle"></i> Geparst</span>`
+          : `<span class="status-badge status-warn" title="Nicht geparst"><i class="pi pi-clock"></i> Ausstehend</span>`;
+        const connectedIcon = unconnected
+          ? `<span class="status-badge status-warn" title="Nicht verknüpft"><i class="pi pi-link"></i> Offen</span>`
+          : `<span class="status-badge status-ok" title="Verknüpft"><i class="pi pi-check-circle"></i> Verknüpft</span>`;
+        return `<div class="status-cell">${parsedIcon}${connectedIcon}</div>`;
+      },
+      minWidth: 140,
+      autoHeight: true,
+      wrapText: true,
+    },
+    {
+      headerName: 'Transaktionen',
+      field: 'transactionIds',
+      cellRenderer: (params: any) => {
+        const ids: number[] = Array.isArray(params.value) ? params.value : [];
+        const ym = params.colDef?.cellRendererParams?.yearMonth ?? '';
+        if (ids.length === 0) {
+          return '<span class="no-transaction">–</span>';
+        }
+        return ids
+          .map(id => `<a href="/transactions/${ym}" class="transaction-link" title="Transaktion ${id}">${id}</a>`)
+          .join(', ');
+      },
+      cellRendererParams: { yearMonth: null as string | null },
+      minWidth: 130,
+    },
+    {
+      headerName: 'Aktionen',
+      cellRenderer: ActionsCellRendererComponent,
+      cellRendererParams: {
+        onEdit: (data: any) => this.openEditDialog(data),
+        onParse: (data: any, comp: any) => this.parseDocument(data, comp),
+        onPreview: (data: any) => this.openPreviewDialog(data),
+        downloadUrl: (id: number) => `/api/documents/DownloadDocument/${id}`,
+        onDelete: (data: any, comp: any) => this.deleteDocument(data, comp),
+      },
+      editable: false,
+      minWidth: 170,
+      maxWidth: 200,
+    },
+  ];
+
+  private readonly fullColDefs: ColDef[] = [
     {
       field: 'name',
       headerName: 'Name',
@@ -154,6 +243,10 @@ export class DocumentsComponent implements OnInit {
     },
   ];
 
+  get colDefs(): ColDef[] {
+    return this.isFullView() ? this.fullColDefs : this.compactColDefs;
+  }
+
   defaultColDef = {
     flex: 1,
     filter: true,
@@ -171,6 +264,11 @@ export class DocumentsComponent implements OnInit {
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
       this.yearMonth.set(params.get('yearMonth'));
+      // Keep the transaction-link column in compact view in sync with the current yearMonth
+      const transactionCol = this.compactColDefs.find(c => c.headerName === 'Transaktionen');
+      if (transactionCol) {
+        transactionCol.cellRendererParams = { yearMonth: this.yearMonth() };
+      }
       const documentId = params.get('documentId');
       this.getDocuments();
 
@@ -277,5 +375,9 @@ export class DocumentsComponent implements OnInit {
     const date = new Date(year, month - 1 + offset, 1);
     const newYearMonth = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`;
     this.router.navigate([`/documents/${newYearMonth}`]).then();
+  }
+
+  toggleView() {
+    this.isFullView.update(v => !v);
   }
 }

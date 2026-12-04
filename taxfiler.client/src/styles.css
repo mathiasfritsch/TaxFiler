@@ -27,3 +27,61 @@
   height: calc(100vh - var(--helix-topbar-height, 48px) - var(--helix-status-bar-height, 28px) - 140px);
   min-height: 320px;
 }
+
+/* ── Documents grid: compact cell renderers ─────────────────────── */
+
+/* Betrag cell: multi-line amount display */
+.betrag-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.betrag-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.betrag-label {
+  color: var(--h-grey-600, #757575);
+  flex-shrink: 0;
+}
+.betrag-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status cell */
+.status-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 0;
+  font-size: 12px;
+}
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.status-ok {
+  color: var(--h-green-700, #388e3c);
+}
+.status-warn {
+  color: var(--h-orange-700, #f57c00);
+}
+
+/* Transaction links in document grid */
+.transaction-link {
+  color: var(--h-primary-600, #1976d2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.transaction-link:hover {
+  color: var(--h-primary-800, #1565c0);
+}
+.no-transaction {
+  color: var(--h-grey-400, #bdbdbd);
+}
