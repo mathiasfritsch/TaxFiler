@@ -20,6 +20,7 @@
   [rowData]="transactions()"
   [columnDefs]="colDefs"
   [defaultColDef]="defaultColDef"
+  [quickFilterText]="searchService.searchText()"
   editType="fullRow"
   [localeText]="localeText"
   (cellValueChanged)="onCellValueChanged($event)">

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ColDef, CellValueChangedEvent, CellClickedEvent } from 'ag-grid-community';
@@ -20,6 +20,7 @@ import { TransactionEditComponent } from '../transaction-edit/transaction-edit.c
 import { Transaction } from '../model/transaction';
 import { AutoAssignResult } from '../model/auto-assign-result';
 import { AutoAssignResultDialogComponent } from '../auto-assign-result-dialog/auto-assign-result-dialog.component';
+import { SearchService } from '../search.service';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -42,6 +43,8 @@ export class TransactionsComponent implements OnInit {
 
   readonly theme = helixGridTheme;
   localeText = AG_GRID_LOCALE_DE;
+
+  readonly searchService = inject(SearchService);
 
   amountCellStyle = (params: any) => {
     const base = typeof numberCellStyle === 'function'

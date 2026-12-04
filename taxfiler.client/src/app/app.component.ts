@@ -3,6 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { HelixAppLayout } from '@gravionlabs/helix-shell';
 import type { HelixRouteMenuItem } from '@gravionlabs/helix-shell';
+import { SearchService } from './search.service';
 
 function getStartOfMonth(): string {
   const date = new Date();
@@ -40,6 +41,7 @@ export class AppComponent implements OnInit {
 
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly searchService = inject(SearchService);
 
   ngOnInit(): void {
     this.router.events.pipe(
@@ -51,5 +53,9 @@ export class AppComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  onSearch(text: string): void {
+    this.searchService.setSearchText(text);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -6,6 +6,7 @@ import { ColDef, AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { helixGridTheme } from '@gravionlabs/helix-ag-grid';
 import { Account } from '../model/account';
+import { SearchService } from '../search.service';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -23,6 +24,8 @@ export class AccountsComponent implements OnInit {
 
   readonly theme = helixGridTheme;
   localeText = AG_GRID_LOCALE_DE;
+
+  readonly searchService = inject(SearchService);
 
   colDefs: ColDef[] = [
     { field: 'id', headerName: 'ID', width: 80 },
