@@ -68,7 +68,7 @@
   [quickFilterText]="searchService.searchText()"
   editType="fullRow"
   [localeText]="localeText"
-  [rowSelection]="{ mode: 'multiRow' }"
+  [rowSelection]="{ mode: 'multiRow', selectAll: 'filtered' }"
   [rowMultiSelectWithClick]="true"
   (selectionChanged)="onSelectionChanged($event)"
   (cellValueChanged)="onCellValueChanged($event)">
