@@ -66,6 +66,12 @@ public class TransactionsController(ITransactionService transactionService) : Co
         return await transactionService.GetTransactionAsync(id);
     }
 
+    [HttpPost("AddTransaction")]
+    public async Task<TransactionDto> AddTransaction(AddTransactionDto addTransactionDto)
+    {
+        return await transactionService.AddTransactionAsync(addTransactionDto);
+    }
+
     [HttpPost("UpdateTransaction")]
     public async Task UpdateTransaction(UpdateTransactionDto updateTransactionDto)
     {

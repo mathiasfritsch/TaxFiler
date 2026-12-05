@@ -18,6 +18,7 @@ import {
 import { HxButton } from '@gravionlabs/helix-ui';
 import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { TransactionEditComponent } from '../transaction-edit/transaction-edit.component';
+import { TransactionAddComponent } from '../transaction-add/transaction-add.component';
 import { Transaction } from '../model/transaction';
 import { AutoAssignResult } from '../model/auto-assign-result';
 import { AutoAssignResultDialogComponent } from '../auto-assign-result-dialog/auto-assign-result-dialog.component';
@@ -336,6 +337,18 @@ export class TransactionsComponent implements OnInit {
       data
     });
     ref.afterClosed().subscribe(() => this.getTransactions(this.yearMonth()));
+  }
+
+  openAddDialog(): void {
+    const ref = this.dialog.open(TransactionAddComponent, {
+      width: '50vw',
+      maxWidth: '90vw',
+    });
+    ref.afterClosed().subscribe(added => {
+      if (added) {
+        this.getTransactions(this.yearMonth());
+      }
+    });
   }
 
   switchMonth(offset: number) {

@@ -31,6 +31,34 @@ public static class TransactionMapper
             IsIncomeTaxRelevant = false,
             IsSalesTaxRelevant = false
         };
+
+    public static Transaction ToTransaction(this AddTransactionDto dto) =>
+        new()
+        {
+            AccountId = dto.AccountId,
+            GrossAmount = dto.GrossAmount,
+            NetAmount = dto.NetAmount,
+            TaxAmount = dto.TaxAmount,
+            TaxRate = dto.TaxRate,
+            SenderReceiver = Truncate(dto.SenderReceiver),
+            Counterparty = Truncate(dto.Counterparty),
+            TransactionNote = Truncate(dto.TransactionNote),
+            TransactionReference = Truncate(dto.TransactionReference),
+            TransactionDateTime = new DateTime(
+                dto.TransactionDateTime.Year,
+                dto.TransactionDateTime.Month,
+                dto.TransactionDateTime.Day,
+                0,
+                0,
+                0,
+                DateTimeKind.Utc),
+            IsOutgoing = dto.IsOutgoing,
+            IsIncomeTaxRelevant = dto.IsIncomeTaxRelevant,
+            IsSalesTaxRelevant = dto.IsSalesTaxRelevant,
+            CategoryId = dto.CategoryId,
+            TaxMonth = dto.TransactionDateTime.Month,
+            TaxYear = dto.TransactionDateTime.Year
+        };
     
     public static TransactionDto TransactionDto(this Transaction transaction)
     {

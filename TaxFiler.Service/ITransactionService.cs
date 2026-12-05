@@ -6,7 +6,8 @@ namespace TaxFiler.Service;
 public interface ITransactionService
 {
     public IEnumerable<csvModel.TransactionDto> ParseTransactions(TextReader reader);
-    public Task AddTransactionsAsync(IEnumerable<csvModel.TransactionDto> transactions);    
+    public Task AddTransactionsAsync(IEnumerable<csvModel.TransactionDto> transactions);
+    Task<dtoModel.TransactionDto> AddTransactionAsync(dtoModel.AddTransactionDto transactionDto);
     Task<IEnumerable<dtoModel.TransactionDto>> GetTransactionsAsync(DateOnly yearMonth, int? accountId = null);
     Task<dtoModel.TransactionDto> GetTransactionAsync(int transactionid);
     Task UpdateTransactionAsync(dtoModel.UpdateTransactionDto transactionDto);

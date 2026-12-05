@@ -249,6 +249,21 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
     }
 
 
+    public async Task<modelDto.TransactionDto> AddTransactionAsync(modelDto.AddTransactionDto transactionDto)
+    {
+        var transaction = transactionDto.ToTransaction();
+
+        taxFilerContext.Transactions.Add(transaction);
+        await taxFilerContext.SaveChangesAsync();
+
+        var created = await taxFilerContext.Transactions
+            .Include(t => t.Account)
+            .Include(t => t.Category)
+            .SingleAsync(t => t.Id == transaction.Id);
+
+        return created.TransactionDto();
+    }
+
     public async Task DeleteTransactionAsync(int id)
     {
         var transaction = await taxFilerContext.Transactions.FindAsync(id);

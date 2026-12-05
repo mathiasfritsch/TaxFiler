@@ -18,6 +18,7 @@ import { HxButton } from '@gravionlabs/helix-ui';
 import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
 import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { DocumentEditComponent } from '../document-edit/document-edit.component';
+import { DocumentAddComponent } from '../document-add/document-add.component';
 import { DocumentPreviewComponent } from '../document-preview/document-preview.component';
 import { Document } from '../model/document';
 import { SearchService } from '../search.service';
@@ -299,6 +300,18 @@ export class DocumentsComponent implements OnInit {
       data,
     });
     ref.afterClosed().subscribe(() => this.getDocuments());
+  }
+
+  openAddDialog(): void {
+    const ref = this.dialog.open(DocumentAddComponent, {
+      width: '50vw',
+      maxWidth: '90vw',
+    });
+    ref.afterClosed().subscribe(added => {
+      if (added) {
+        this.getDocuments();
+      }
+    });
   }
 
   openPreviewDialog(data: any) {

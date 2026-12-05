@@ -1,11 +1,14 @@
 import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ColDef, AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { helixGridTheme } from '@gravionlabs/helix-ag-grid';
+import { HxButton } from '@gravionlabs/helix-ui';
 import { Account } from '../model/account';
+import { AccountAddComponent } from '../account-add/account-add.component';
 import { SearchService } from '../search.service';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -13,7 +16,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 @Component({
   selector: 'app-accounts',
   standalone: true,
-  imports: [AgGridAngular],
+  imports: [AgGridAngular, HxButton],
   templateUrl: './accounts.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./accounts.component.css']
@@ -41,7 +44,8 @@ export class AccountsComponent implements OnInit {
 
   constructor(
     private http: HttpClient,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -53,5 +57,14 @@ export class AccountsComponent implements OnInit {
 
   getAccounts(): void {
     this.http.get<Account[]>('/api/accounts/getaccounts').subscribe(accounts => this.accounts.set(accounts ?? []));
+  }
+
+  openAddDialog(): void {
+    const ref = this.dialog.open(AccountAddComponent, { width: '400px' });
+    ref.afterClosed().subscribe(added => {
+      if (added) {
+        this.getAccounts();
+      }
+    });
   }
 }

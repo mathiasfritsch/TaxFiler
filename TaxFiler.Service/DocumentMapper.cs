@@ -32,7 +32,7 @@ public static class DocumentMapper
     public static Document ToDocument(this AddDocumentDto addDocumentDto)
     {
         return new Document(name: addDocumentDto.Name, 
-            externalRef: addDocumentDto.ExternalRef,
+            externalRef: addDocumentDto.ExternalRef ?? string.Empty,
             orphaned: addDocumentDto.Orphaned, 
             taxRate: addDocumentDto.TaxRate, 
             taxAmount: addDocumentDto.TaxAmount,

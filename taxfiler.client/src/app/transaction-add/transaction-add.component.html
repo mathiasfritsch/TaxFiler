@@ -1,0 +1,53 @@
+<h1>Transaktion hinzufügen</h1>
+
+<form [formGroup]="transactionFormGroup" class="form">
+  <div class="form-row">
+    <label for="transactionNote">Kommentar</label>
+    <input hx-input fluid id="transactionNote" formControlName="transactionNote" />
+  </div>
+  <div class="form-row">
+    <label for="grossAmount">Brutto</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="grossAmount" formControlName="grossAmount" />
+  </div>
+  <div class="form-row">
+    <label for="netAmount">Netto</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="netAmount" formControlName="netAmount" />
+  </div>
+  <div class="form-row">
+    <label for="taxAmount">Steuerbetrag</label>
+    <hx-input-number fluid mode="currency" currency="EUR" locale="de-DE" inputId="taxAmount" formControlName="taxAmount" />
+  </div>
+  <div class="form-row">
+    <label for="senderReceiver">Sender/Empfänger</label>
+    <input hx-input fluid id="senderReceiver" formControlName="senderReceiver" />
+  </div>
+  <div class="form-row">
+    <label for="transactionDateTime">Datum</label>
+    <input hx-input fluid id="transactionDateTime" type="date" formControlName="transactionDateTime" />
+  </div>
+  <div class="form-row checkbox-row">
+    <input hx-checkbox type="checkbox" id="isOutgoing" formControlName="isOutgoing" />
+    <label for="isOutgoing">Ausgehend</label>
+  </div>
+  <div class="form-row checkbox-row">
+    <input hx-checkbox type="checkbox" id="isSalesTaxRelevant" formControlName="isSalesTaxRelevant" />
+    <label for="isSalesTaxRelevant">Umsatzsteuerrelevant</label>
+  </div>
+  <div class="form-row checkbox-row">
+    <input hx-checkbox type="checkbox" id="isIncomeTaxRelevant" formControlName="isIncomeTaxRelevant" />
+    <label for="isIncomeTaxRelevant">Einkommenssteuerrelevant</label>
+  </div>
+  <div class="form-row">
+    <label for="account">Konto</label>
+    <hx-select fluid [options]="accounts()" optionLabel="name" optionValue="id" inputId="account" formControlName="accountId" placeholder="Konto wählen" />
+  </div>
+  <div class="form-row">
+    <label for="category">Kategorie</label>
+    <hx-select fluid [options]="categories()" optionLabel="name" optionValue="id" inputId="category" formControlName="categoryId" placeholder="Kategorie wählen" />
+  </div>
+</form>
+
+<div class="dialog-actions">
+  <button hx-button variant="outlined" type="button" (click)="onCancelClick()">Abbrechen</button>
+  <button hx-button severity="primary" type="button" (click)="onSaveClick()" [disabled]="transactionFormGroup.invalid">Speichern</button>
+</div>

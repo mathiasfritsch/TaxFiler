@@ -59,13 +59,9 @@ public class DocumenService(TaxFilerContext context):IDocumentService
     
     public async Task<Result<DocumentDto>> AddDocumentAsync(AddDocumentDto documentDto)
     {
-        if (documentDto.Name == null)
+        if (string.IsNullOrWhiteSpace(documentDto.Name))
         {
             return Result.Fail("Name is required");
-        }
-        if(documentDto.ExternalRef == null)
-        {
-            return Result.Fail("ExternalRef is required");
         }
         
         var document = documentDto.ToDocument();
