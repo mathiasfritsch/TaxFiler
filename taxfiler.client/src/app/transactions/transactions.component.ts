@@ -16,7 +16,7 @@ import {
 } from '@gravionlabs/helix-ag-grid';
 
 import { HxButton } from '@gravionlabs/helix-ui';
-import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
+import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { TransactionEditComponent } from '../transaction-edit/transaction-edit.component';
 import { Transaction } from '../model/transaction';
 import { AutoAssignResult } from '../model/auto-assign-result';
@@ -165,28 +165,15 @@ export class TransactionsComponent implements OnInit {
       },
     },
     {
-      headerName: 'Edit',
-      cellRenderer: ButtonCellRendererComponent,
+      headerName: 'Aktionen',
+      cellRenderer: ActionsCellRendererComponent,
       cellRendererParams: {
-        onClickCallback: (data: any) => this.openEditDialog(data),
-        buttonText: 'Edit',
-        enabled: true,
-        dataId: 'button-edit',
+        onEdit: (data: any) => this.openEditDialog(data),
+        onDelete: (data: any, component: ActionsCellRendererComponent) => this.deleteTransaction(data, component),
       },
       editable: false,
-      maxWidth: 80,
-    },
-    {
-      headerName: 'Delete',
-      cellRenderer: ButtonCellRendererComponent,
-      cellRendererParams: {
-        onClickCallback: (data: any, button: any) => this.deleteTransaction(data, button),
-        buttonText: 'Delete',
-        enabled: true,
-        dataId: 'button-delete',
-      },
-      editable: false,
-      maxWidth: 90,
+      minWidth: 110,
+      maxWidth: 140,
     },
   ];
 
@@ -281,28 +268,15 @@ export class TransactionsComponent implements OnInit {
       cellEditor: 'agCheckboxCellEditor',
     },
     {
-      headerName: 'Edit',
-      cellRenderer: ButtonCellRendererComponent,
+      headerName: 'Aktionen',
+      cellRenderer: ActionsCellRendererComponent,
       cellRendererParams: {
-        onClickCallback: (data: any) => this.openEditDialog(data),
-        buttonText: 'Edit',
-        enabled: true,
-        dataId: 'button-edit'
+        onEdit: (data: any) => this.openEditDialog(data),
+        onDelete: (data: any, component: ActionsCellRendererComponent) => this.deleteTransaction(data, component),
       },
       editable: false,
-      maxWidth: 120
-    },
-    {
-      headerName: 'Delete',
-      cellRenderer: ButtonCellRendererComponent,
-      cellRendererParams: {
-        onClickCallback: (data: any, button: any) => this.deleteTransaction(data, button),
-        buttonText: 'Delete',
-        enabled: true,
-        dataId: 'button-delete'
-      },
-      editable: false,
-      maxWidth: 120
+      minWidth: 110,
+      maxWidth: 140
     }
   ];
 
@@ -392,14 +366,14 @@ export class TransactionsComponent implements OnInit {
     }
   }
 
-  deleteTransaction(transaction: Transaction, button: any) {
+  deleteTransaction(transaction: Transaction, component: ActionsCellRendererComponent) {
     this.http.delete(`/api/transactions/deleteTransaction/${transaction.id}`).subscribe({
       next: () => {
-        button.enabled = true;
+        component.deleteEnabled = true;
         this.getTransactions(this.yearMonth());
       },
       error: () => {
-        button.enabled = true;
+        component.deleteEnabled = true;
       }
     });
   }

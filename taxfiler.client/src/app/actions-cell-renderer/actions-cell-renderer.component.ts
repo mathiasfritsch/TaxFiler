@@ -4,9 +4,9 @@ import { ICellRendererParams } from 'ag-grid-community';
 
 export interface ActionsCellParams extends ICellRendererParams {
   onEdit: (data: any) => void;
-  onParse: (data: any, component: ActionsCellRendererComponent) => void;
-  onPreview: (data: any) => void;
-  downloadUrl: (id: number) => string;
+  onParse?: (data: any, component: ActionsCellRendererComponent) => void;
+  onPreview?: (data: any) => void;
+  downloadUrl?: (id: number) => string;
   onDelete: (data: any, component: ActionsCellRendererComponent) => void;
 }
 
@@ -19,15 +19,21 @@ export interface ActionsCellParams extends ICellRendererParams {
       <button class="icon-btn" title="Bearbeiten" (click)="onEdit()">
         <i class="pi pi-pencil"></i>
       </button>
-      <button class="icon-btn" title="Parsen" (click)="onParse()" [disabled]="!parseEnabled">
-        <i class="pi pi-bolt"></i>
-      </button>
-      <button class="icon-btn" title="Vorschau" (click)="onPreview()">
-        <i class="pi pi-eye"></i>
-      </button>
-      <a class="icon-btn" title="Herunterladen" [href]="downloadHref" target="_blank">
-        <i class="pi pi-download"></i>
-      </a>
+      @if (showParse) {
+        <button class="icon-btn" title="Parsen" (click)="onParse()" [disabled]="!parseEnabled">
+          <i class="pi pi-bolt"></i>
+        </button>
+      }
+      @if (showPreview) {
+        <button class="icon-btn" title="Vorschau" (click)="onPreview()">
+          <i class="pi pi-eye"></i>
+        </button>
+      }
+      @if (showDownload) {
+        <a class="icon-btn" title="Herunterladen" [href]="downloadHref" target="_blank">
+          <i class="pi pi-download"></i>
+        </a>
+      }
       <button class="icon-btn" title="Löschen" (click)="onDelete()" [disabled]="!deleteEnabled">
         <i class="pi pi-trash"></i>
       </button>
@@ -71,10 +77,18 @@ export class ActionsCellRendererComponent implements ICellRendererAngularComp {
   parseEnabled = true;
   deleteEnabled = true;
   downloadHref = '';
+  showParse = false;
+  showPreview = false;
+  showDownload = false;
 
   agInit(params: ActionsCellParams): void {
     this.params = params;
-    this.downloadHref = params.downloadUrl(params.data?.id);
+    this.showParse = !!params.onParse;
+    this.showPreview = !!params.onPreview;
+    this.showDownload = !!params.downloadUrl;
+    if (params.downloadUrl) {
+      this.downloadHref = params.downloadUrl(params.data?.id);
+    }
   }
 
   refresh(_params: ICellRendererParams): boolean {
@@ -86,12 +100,15 @@ export class ActionsCellRendererComponent implements ICellRendererAngularComp {
   }
 
   onParse(): void {
+    if (!this.params.onParse) {
+      return;
+    }
     this.parseEnabled = false;
     this.params.onParse(this.params.data, this);
   }
 
   onPreview(): void {
-    this.params.onPreview(this.params.data);
+    this.params.onPreview?.(this.params.data);
   }
 
   onDelete(): void {

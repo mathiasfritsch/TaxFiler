@@ -19,12 +19,12 @@ function extractYearMonth(url: string): string | null {
 
 function buildMenu(yearMonth: string): HelixRouteMenuItem[] {
   return [
-    { label: 'Transaktionen', icon: 'pi pi-list', routerLink: ['/transactions', yearMonth] },
-    { label: 'Dokumente', icon: 'pi pi-file', routerLink: ['/documents', yearMonth] },
-    { label: 'Konten', icon: 'pi pi-wallet', routerLink: ['/accounts', yearMonth] },
-    { label: 'Unternehmen', icon: 'pi pi-building', routerLink: ['/known-businesses'] },
-    { label: 'Kategorien', icon: 'pi pi-tags', routerLink: ['/categories'] },
-    { label: 'Migrationen', icon: 'pi pi-database', routerLink: ['/migrations'] },
+    { label: 'Transaktionen', icon: 'pi pi-list', path: 'transactions', routerLink: ['/transactions', yearMonth] },
+    { label: 'Dokumente', icon: 'pi pi-file', path: 'documents', routerLink: ['/documents', yearMonth] },
+    { label: 'Konten', icon: 'pi pi-wallet', path: 'accounts', routerLink: ['/accounts', yearMonth] },
+    { label: 'Unternehmen', icon: 'pi pi-building', path: 'known-businesses', routerLink: ['/known-businesses'] },
+    { label: 'Kategorien', icon: 'pi pi-tags', path: 'categories', routerLink: ['/categories'] },
+    { label: 'Migrationen', icon: 'pi pi-database', path: 'migrations', routerLink: ['/migrations'] },
   ];
 }
 
