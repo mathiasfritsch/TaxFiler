@@ -16,11 +16,17 @@
   <button hx-button severity="primary" (click)="autoAssignDocuments()" [disabled]="isAutoAssigning()" data-id="auto-assign-button">
     Auto-Assign Documents
   </button>
-  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isSalesTaxRelevant')" [disabled]="selectedTransactions().length === 0" data-id="mark-ust-relevant-button">
+  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isSalesTaxRelevant', true)" [disabled]="selectedTransactions().length === 0" data-id="mark-ust-relevant-button">
     USt relevant
   </button>
-  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isIncomeTaxRelevant')" [disabled]="selectedTransactions().length === 0" data-id="mark-est-relevant-button">
+  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isSalesTaxRelevant', false)" [disabled]="selectedTransactions().length === 0" data-id="unmark-ust-relevant-button">
+    USt nicht relevant
+  </button>
+  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isIncomeTaxRelevant', true)" [disabled]="selectedTransactions().length === 0" data-id="mark-est-relevant-button">
     ESt relevant
+  </button>
+  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isIncomeTaxRelevant', false)" [disabled]="selectedTransactions().length === 0" data-id="unmark-est-relevant-button">
+    ESt nicht relevant
   </button>
   <button hx-button variant="outlined" (click)="downloadReport()" data-id="nav-download-report-button">Download Report</button>
   <button hx-button variant="outlined" (click)="fileInput.click()" data-id="nav-upload-button">Upload</button>

@@ -91,17 +91,6 @@ export class TransactionsComponent implements OnInit {
 
   private readonly compactColDefs: ColDef[] = [
     {
-      headerCheckboxSelection: true,
-      checkboxSelection: true,
-      headerName: '',
-      maxWidth: 50,
-      minWidth: 50,
-      sortable: false,
-      filter: false,
-      resizable: false,
-      suppressHeaderMenuButton: true,
-    },
-    {
       field: 'transactionDateTime',
       headerName: 'Datum',
       valueFormatter: params => params.value
@@ -190,17 +179,6 @@ export class TransactionsComponent implements OnInit {
   ];
 
   private readonly fullColDefs: ColDef[] = [
-    {
-      headerCheckboxSelection: true,
-      checkboxSelection: true,
-      headerName: '',
-      maxWidth: 50,
-      minWidth: 50,
-      sortable: false,
-      filter: false,
-      resizable: false,
-      suppressHeaderMenuButton: true,
-    },
     {
       field: 'netAmount',
       headerName: 'Netto',
@@ -421,13 +399,13 @@ export class TransactionsComponent implements OnInit {
     this.selectedTransactions.set(event.api.getSelectedRows());
   }
 
-  setSelectedTaxRelevance(field: 'isSalesTaxRelevant' | 'isIncomeTaxRelevant') {
+  setSelectedTaxRelevance(field: 'isSalesTaxRelevant' | 'isIncomeTaxRelevant', value: boolean) {
     const selected = this.selectedTransactions();
     if (selected.length === 0) {
       return;
     }
     const updates = selected.map(row => {
-      const updated = { ...row, [field]: true };
+      const updated = { ...row, [field]: value };
       return this.http.post('/api/transactions/updateTransaction', updated);
     });
     forkJoin(updates).subscribe({
