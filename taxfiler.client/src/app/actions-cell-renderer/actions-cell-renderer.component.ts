@@ -16,7 +16,7 @@ export interface ActionsCellParams extends ICellRendererParams {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="actions-cell">
-      <button class="icon-btn" title="Bearbeiten" (click)="onEdit()">
+      <button class="icon-btn" title="Bearbeiten" data-id="button-edit" (click)="onEdit()">
         <i class="pi pi-pencil"></i>
       </button>
       @if (showParse) {
@@ -34,7 +34,7 @@ export interface ActionsCellParams extends ICellRendererParams {
           <i class="pi pi-download"></i>
         </a>
       }
-      <button class="icon-btn" title="Löschen" (click)="onDelete()" [disabled]="!deleteEnabled">
+      <button class="icon-btn" title="Löschen" data-id="button-delete" (click)="onDelete()" [disabled]="!deleteEnabled">
         <i class="pi pi-trash"></i>
       </button>
     </div>

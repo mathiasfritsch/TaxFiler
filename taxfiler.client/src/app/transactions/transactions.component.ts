@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ColDef, CellValueChangedEvent, CellClickedEvent } from 'ag-grid-community';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
-import { combineLatest, firstValueFrom } from 'rxjs';
+import { combineLatest, firstValueFrom, forkJoin } from 'rxjs';
 
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatDialog } from '@angular/material/dialog';
@@ -43,6 +43,7 @@ export class TransactionsComponent implements OnInit {
   readonly accountId = signal<number | null>(null);
   readonly isAutoAssigning = signal(false);
   readonly isFullView = signal(false);
+  readonly selectedTransactions = signal<any[]>([]);
 
   readonly incomingSum = computed(() => {
     const rows = this.transactions().filter(t => t.isIncomeTaxRelevant && !t.isOutgoing);
@@ -89,6 +90,17 @@ export class TransactionsComponent implements OnInit {
   };
 
   private readonly compactColDefs: ColDef[] = [
+    {
+      headerCheckboxSelection: true,
+      checkboxSelection: true,
+      headerName: '',
+      maxWidth: 50,
+      minWidth: 50,
+      sortable: false,
+      filter: false,
+      resizable: false,
+      suppressHeaderMenuButton: true,
+    },
     {
       field: 'transactionDateTime',
       headerName: 'Datum',
@@ -178,6 +190,17 @@ export class TransactionsComponent implements OnInit {
   ];
 
   private readonly fullColDefs: ColDef[] = [
+    {
+      headerCheckboxSelection: true,
+      checkboxSelection: true,
+      headerName: '',
+      maxWidth: 50,
+      minWidth: 50,
+      sortable: false,
+      filter: false,
+      resizable: false,
+      suppressHeaderMenuButton: true,
+    },
     {
       field: 'netAmount',
       headerName: 'Netto',
@@ -391,6 +414,25 @@ export class TransactionsComponent implements OnInit {
     this.http.post('/api/transactions/updateTransaction', { ...transaction }).subscribe({
       next: () => console.log('Transaction updated successfully'),
       error: () => this.getTransactions(this.yearMonth())
+    });
+  }
+
+  onSelectionChanged(event: any) {
+    this.selectedTransactions.set(event.api.getSelectedRows());
+  }
+
+  setSelectedTaxRelevance(field: 'isSalesTaxRelevant' | 'isIncomeTaxRelevant') {
+    const selected = this.selectedTransactions();
+    if (selected.length === 0) {
+      return;
+    }
+    const updates = selected.map(row => {
+      const updated = { ...row, [field]: true };
+      return this.http.post('/api/transactions/updateTransaction', updated);
+    });
+    forkJoin(updates).subscribe({
+      next: () => this.getTransactions(this.yearMonth()),
+      error: () => this.getTransactions(this.yearMonth()),
     });
   }
 
