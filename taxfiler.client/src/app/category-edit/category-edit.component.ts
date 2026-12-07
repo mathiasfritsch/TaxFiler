@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, Inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
-import { HxButton, HxInput } from '@gravionlabs/helix-ui';
+import { HxButton, HxInput, HxDialogRef, HX_DIALOG_DATA } from '@gravionlabs/helix-ui';
 import { Category } from '../model/category';
 
 @Component({
@@ -19,8 +18,8 @@ export class CategoryEditComponent {
   readonly formGroup: FormGroup;
 
   constructor(
-    public dialogRef: MatDialogRef<CategoryEditComponent>,
-    @Inject(MAT_DIALOG_DATA) public category: Category,
+    public dialogRef: HxDialogRef,
+    @Inject(HX_DIALOG_DATA) public category: Category,
     private readonly fb: FormBuilder,
     private readonly http: HttpClient
   ) {

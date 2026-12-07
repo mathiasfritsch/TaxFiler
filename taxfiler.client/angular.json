@@ -32,7 +32,6 @@
             "styles": [
               "node_modules/@fontsource-variable/inter/index.css",
               "node_modules/primeicons/primeicons.css",
-              "node_modules/@angular/material/prebuilt-themes/azure-blue.css",
               "node_modules/@gravionlabs/helix-ui/tokens.css",
               "node_modules/@gravionlabs/helix-ui/styles.css",
               "node_modules/@gravionlabs/helix-shell/styles.css",

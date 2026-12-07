@@ -1,8 +1,7 @@
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NgIf } from '@angular/common';
-import { HxButton } from '@gravionlabs/helix-ui';
+import { HxButton, HxDialogRef, HX_DIALOG_DATA } from '@gravionlabs/helix-ui';
 
 export interface DocumentPreviewData {
   id: number;
@@ -23,8 +22,8 @@ export class DocumentPreviewComponent {
   readonly rawUrl: string;
 
   constructor(
-    public dialogRef: MatDialogRef<DocumentPreviewComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: DocumentPreviewData,
+    public dialogRef: HxDialogRef,
+    @Inject(HX_DIALOG_DATA) public data: DocumentPreviewData,
     private sanitizer: DomSanitizer,
   ) {
     this.rawUrl = `/api/documents/PreviewDocument/${data.id}`;

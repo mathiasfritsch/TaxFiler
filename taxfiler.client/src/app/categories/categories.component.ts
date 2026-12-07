@@ -4,8 +4,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { AllCommunityModule, CellClickedEvent, ColDef, ModuleRegistry } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { helixGridTheme } from '@gravionlabs/helix-ag-grid';
-import { HxButton } from '@gravionlabs/helix-ui';
-import { MatDialog } from '@angular/material/dialog';
+import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
 import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
 import { Category } from '../model/category';
 import { CategoryEditComponent } from '../category-edit/category-edit.component';
@@ -62,7 +61,7 @@ export class CategoriesComponent implements OnInit {
     resizable: true
   };
 
-  constructor(private readonly http: HttpClient, private readonly dialog: MatDialog) {}
+  constructor(private readonly http: HttpClient, private readonly dialog: HxDialogService) {}
 
   ngOnInit(): void {
     this.loadCategories();
@@ -79,11 +78,10 @@ export class CategoriesComponent implements OnInit {
   openEditDialog(category: Category): void {
     const ref = this.dialog.open(CategoryEditComponent, {
       width: '500px',
-      maxWidth: '90vw',
       data: { ...category }
     });
 
-    ref.afterClosed().subscribe(saved => {
+    ref.closed.subscribe(saved => {
       if (saved) {
         this.loadCategories();
       }

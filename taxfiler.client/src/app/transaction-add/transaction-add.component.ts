@@ -1,8 +1,7 @@
 import { Component, ChangeDetectionStrategy, signal, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
-import { HxInput, HxInputNumber, HxCheckbox, HxSelect, HxButton } from '@gravionlabs/helix-ui';
+import { HxInput, HxInputNumber, HxCheckbox, HxSelect, HxButton, HxDialogRef } from '@gravionlabs/helix-ui';
 import { Account } from '../model/account';
 import { Category } from '../model/category';
 
@@ -33,7 +32,7 @@ export class TransactionAddComponent implements OnInit {
   });
 
   constructor(
-    private dialogRef: MatDialogRef<TransactionAddComponent>,
+    private dialogRef: HxDialogRef,
     private http: HttpClient
   ) {}
 

@@ -4,8 +4,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { ColDef, AllCommunityModule, ModuleRegistry, CellClickedEvent } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { helixGridTheme } from '@gravionlabs/helix-ag-grid';
-import { MatDialog } from '@angular/material/dialog';
-import { HxButton } from '@gravionlabs/helix-ui';
+import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
 import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
 import { KnownBusiness, OPERATION_TYPE_LABELS } from '../model/known-business';
 import { KnownBusinessEditComponent } from '../known-business-edit/known-business-edit.component';
@@ -89,7 +88,7 @@ export class KnownBusinessesComponent implements OnInit {
     resizable: true
   };
 
-  constructor(private http: HttpClient, private dialog: MatDialog) {}
+  constructor(private http: HttpClient, private dialog: HxDialogService) {}
 
   ngOnInit(): void {
     this.loadBusinesses();
@@ -114,10 +113,9 @@ export class KnownBusinessesComponent implements OnInit {
   openEditDialog(business: KnownBusiness): void {
     const ref = this.dialog.open(KnownBusinessEditComponent, {
       width: '600px',
-      maxWidth: '90vw',
       data: { ...business, operations: business.operations ? [...business.operations] : [] }
     });
-    ref.afterClosed().subscribe(saved => {
+    ref.closed.subscribe(saved => {
       if (saved) {
         this.loadBusinesses();
       }

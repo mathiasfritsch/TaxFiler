@@ -6,7 +6,6 @@ import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { combineLatest, firstValueFrom, forkJoin } from 'rxjs';
 
 import { AgGridAngular } from 'ag-grid-angular';
-import { MatDialog } from '@angular/material/dialog';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { CurrencyPipe } from '@angular/common';
 import {
@@ -15,7 +14,7 @@ import {
   numberCellStyle,
 } from '@gravionlabs/helix-ag-grid';
 
-import { HxButton } from '@gravionlabs/helix-ui';
+import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
 import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { TransactionEditComponent } from '../transaction-edit/transaction-edit.component';
 import { TransactionAddComponent } from '../transaction-add/transaction-add.component';
@@ -297,7 +296,7 @@ export class TransactionsComponent implements OnInit {
     private http: HttpClient,
     private route: ActivatedRoute,
     private router: Router,
-    private dialog: MatDialog
+    private dialog: HxDialogService
   ) {}
 
   ngOnInit() {
@@ -333,18 +332,16 @@ export class TransactionsComponent implements OnInit {
   openEditDialog(data: any) {
     const ref = this.dialog.open(TransactionEditComponent, {
       width: '50vw',
-      maxWidth: '90vw',
       data
     });
-    ref.afterClosed().subscribe(() => this.getTransactions(this.yearMonth()));
+    ref.closed.subscribe(() => this.getTransactions(this.yearMonth()));
   }
 
   openAddDialog(): void {
     const ref = this.dialog.open(TransactionAddComponent, {
       width: '50vw',
-      maxWidth: '90vw',
     });
-    ref.afterClosed().subscribe(added => {
+    ref.closed.subscribe(added => {
       if (added) {
         this.getTransactions(this.yearMonth());
       }

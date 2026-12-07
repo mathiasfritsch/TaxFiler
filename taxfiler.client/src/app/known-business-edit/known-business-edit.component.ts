@@ -1,8 +1,7 @@
 import { Component, Inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
-import { HxInput, HxButton, HxSelect } from '@gravionlabs/helix-ui';
+import { HxInput, HxButton, HxSelect, HxDialogRef, HX_DIALOG_DATA } from '@gravionlabs/helix-ui';
 import { CommonModule } from '@angular/common';
 import { KnownBusiness, OPERATION_TYPE_LABELS } from '../model/known-business';
 
@@ -32,8 +31,8 @@ export class KnownBusinessEditComponent {
   formGroup: FormGroup;
 
   constructor(
-    public dialogRef: MatDialogRef<KnownBusinessEditComponent>,
-    @Inject(MAT_DIALOG_DATA) public business: KnownBusiness,
+    public dialogRef: HxDialogRef,
+    @Inject(HX_DIALOG_DATA) public business: KnownBusiness,
     private fb: FormBuilder,
     private http: HttpClient
   ) {

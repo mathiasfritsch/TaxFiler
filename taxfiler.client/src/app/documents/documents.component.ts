@@ -5,7 +5,6 @@ import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
 import {
   helixGridTheme,
   currencyFormatter,
@@ -14,7 +13,7 @@ import {
   cetDateFormatter,
 } from '@gravionlabs/helix-ag-grid';
 
-import { HxButton } from '@gravionlabs/helix-ui';
+import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
 import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
 import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { DocumentEditComponent } from '../document-edit/document-edit.component';
@@ -256,7 +255,7 @@ export class DocumentsComponent implements OnInit {
   };
 
   constructor(
-    private dialog: MatDialog,
+    private dialog: HxDialogService,
     private http: HttpClient,
     private route: ActivatedRoute,
     private router: Router,
@@ -296,18 +295,16 @@ export class DocumentsComponent implements OnInit {
   openEditDialog(data: any) {
     const ref = this.dialog.open(DocumentEditComponent, {
       width: '50vw',
-      maxWidth: '90vw',
       data,
     });
-    ref.afterClosed().subscribe(() => this.getDocuments());
+    ref.closed.subscribe(() => this.getDocuments());
   }
 
   openAddDialog(): void {
     const ref = this.dialog.open(DocumentAddComponent, {
       width: '50vw',
-      maxWidth: '90vw',
     });
-    ref.afterClosed().subscribe(added => {
+    ref.closed.subscribe(added => {
       if (added) {
         this.getDocuments();
       }
@@ -317,7 +314,6 @@ export class DocumentsComponent implements OnInit {
   openPreviewDialog(data: any) {
     this.dialog.open(DocumentPreviewComponent, {
       width: '80vw',
-      maxWidth: '95vw',
       height: '90vh',
       data: { id: data.id, name: data.name },
     });

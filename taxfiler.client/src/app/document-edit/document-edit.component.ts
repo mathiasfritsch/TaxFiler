@@ -1,8 +1,7 @@
 import { Component, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
-import { HxInput, HxInputNumber, HxCheckbox, HxButton } from '@gravionlabs/helix-ui';
+import { HxInput, HxInputNumber, HxCheckbox, HxButton, HxDialogRef, HX_DIALOG_DATA } from '@gravionlabs/helix-ui';
 import { Document } from '../model/document';
 
 @Component({
@@ -23,8 +22,8 @@ export class DocumentEditComponent implements OnInit {
   documentFormGroup: FormGroup;
 
   constructor(
-    public dialogRef: MatDialogRef<DocumentEditComponent>,
-    @Inject(MAT_DIALOG_DATA) public document: Document,
+    public dialogRef: HxDialogRef,
+    @Inject(HX_DIALOG_DATA) public document: Document,
     private fb: FormBuilder,
     private http: HttpClient
   ) {

@@ -1,6 +1,5 @@
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { HxButton } from '@gravionlabs/helix-ui';
+import { HxButton, HxDialogRef, HX_DIALOG_DATA } from '@gravionlabs/helix-ui';
 import { AutoAssignResult } from '../model/auto-assign-result';
 
 @Component({
@@ -13,8 +12,8 @@ import { AutoAssignResult } from '../model/auto-assign-result';
 })
 export class AutoAssignResultDialogComponent {
   constructor(
-    public dialogRef: MatDialogRef<AutoAssignResultDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public result: AutoAssignResult
+    public dialogRef: HxDialogRef,
+    @Inject(HX_DIALOG_DATA) public result: AutoAssignResult
   ) {}
 
   onClose(): void {

@@ -1,8 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
-import { HxInput, HxButton } from '@gravionlabs/helix-ui';
+import { HxInput, HxButton, HxDialogRef } from '@gravionlabs/helix-ui';
 
 @Component({
   selector: 'app-account-add',
@@ -18,7 +17,7 @@ export class AccountAddComponent {
   });
 
   constructor(
-    private dialogRef: MatDialogRef<AccountAddComponent>,
+    private dialogRef: HxDialogRef,
     private http: HttpClient
   ) {}
 

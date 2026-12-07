@@ -1,8 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
-import { HxInput, HxInputNumber, HxCheckbox, HxButton } from '@gravionlabs/helix-ui';
+import { HxInput, HxInputNumber, HxCheckbox, HxButton, HxDialogRef } from '@gravionlabs/helix-ui';
 
 @Component({
   selector: 'app-document-add',
@@ -26,7 +25,7 @@ export class DocumentAddComponent {
   });
 
   constructor(
-    private dialogRef: MatDialogRef<DocumentAddComponent>,
+    private dialogRef: HxDialogRef,
     private http: HttpClient
   ) {}
 

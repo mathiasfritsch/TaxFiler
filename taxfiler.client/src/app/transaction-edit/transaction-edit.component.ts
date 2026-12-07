@@ -1,8 +1,7 @@
 import { Component, Inject, OnInit, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { HttpClient } from '@angular/common/http';
-import { HxInput, HxInputNumber, HxCheckbox, HxSelect, HxButton } from '@gravionlabs/helix-ui';
+import { HxInput, HxInputNumber, HxCheckbox, HxSelect, HxButton, HxDialogRef, HX_DIALOG_DATA } from '@gravionlabs/helix-ui';
 import { Document } from '../model/document';
 import { Transaction, TransactionDocumentLink } from '../model/transaction';
 import { Account } from '../model/account';
@@ -43,8 +42,8 @@ export class TransactionEditComponent implements OnInit {
   });
 
   constructor(
-    public dialogRef: MatDialogRef<TransactionEditComponent>,
-    @Inject(MAT_DIALOG_DATA) public transaction: Transaction,
+    public dialogRef: HxDialogRef,
+    @Inject(HX_DIALOG_DATA) public transaction: Transaction,
     private fb: FormBuilder,
     private http: HttpClient
   ) {
