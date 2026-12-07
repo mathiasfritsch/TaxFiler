@@ -5,9 +5,6 @@
 
   <span class="spacer"></span>
 
-  <button hx-button severity="primary" (click)="openAddDialog()" data-id="add-transaction-button">
-    Transaktion hinzufügen
-  </button>
   <button
     hx-button
     variant="outlined"
@@ -34,6 +31,11 @@
   <button hx-button variant="outlined" (click)="downloadReport()" data-id="nav-download-report-button">Download Report</button>
   <button hx-button variant="outlined" (click)="fileInput.click()" data-id="nav-upload-button">Upload</button>
   <input type="file" #fileInput hidden (change)="onFileSelected($event)" />
+
+  <button hx-button severity="primary" type="button" (click)="openAddDialog()" data-id="add-transaction-button">
+    <i class="pi pi-plus" aria-hidden="true"></i>
+    Transaktion hinzufügen
+  </button>
 </div>
 
 <table class="summary-table" data-id="income-tax-summary">
