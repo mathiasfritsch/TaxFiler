@@ -85,3 +85,15 @@
 .no-transaction {
   color: var(--h-grey-400, #bdbdbd);
 }
+
+/* Service-opened dialogs (HxDialogService): stretch the wrapper and frame to
+   fill the overlay pane when a dialog height is set, so full-height content
+   such as the document preview iframe fills the available space. */
+hx-dialog-host {
+  display: block;
+  height: 100%;
+}
+
+hx-dialog-frame {
+  height: 100%;
+}

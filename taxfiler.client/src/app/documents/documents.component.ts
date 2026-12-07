@@ -314,7 +314,7 @@ export class DocumentsComponent implements OnInit {
   openPreviewDialog(data: any) {
     this.dialog.open(DocumentPreviewComponent, {
       width: '80vw',
-      height: '90vh',
+      height: 'calc(100vh - 2rem)',
       data: { id: data.id, name: data.name },
     });
   }
