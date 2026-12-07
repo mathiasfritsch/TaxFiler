@@ -14,7 +14,7 @@ TaxFiler is a full-stack tax document and transaction management application wit
 
 ## Solution Structure
 
-- `TaxFiler.Server/` - Web host, API controllers, Swagger, auth setup
+- `TaxFiler.Server/` - Web host, API controllers, Scalar API Reference, auth setup
 - `TaxFiler.DB/` - EF Core DbContext, entities, migrations
 - `TaxFiler.Model/` - DTOs and shared models
 - `TaxFiler.Service/` - business logic and integrations (matching, Google Drive, LlamaIndex)

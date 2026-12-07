@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Swashbuckle.AspNetCore.Annotations;
 using TaxFiler.Mapper;
 using TaxFiler.Model.Dto;
 using TaxFiler.Models;
@@ -43,7 +42,7 @@ public class TransactionsController(ITransactionService transactionService) : Co
     }
     
     
-    [SwaggerIgnore]
+    [ApiExplorerSettings(IgnoreApi = true)]
     [HttpPost("Upload")]
     public async Task Upload([FromForm]IFormFile file)
     {

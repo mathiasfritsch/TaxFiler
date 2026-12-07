@@ -13,7 +13,8 @@
     <PackageVersion Include="Refit" Version="17.0.0" />
     <PackageVersion Include="Refit.HttpClientFactory" Version="17.0.0" />
     <PackageVersion Include="Refit.HttpClientFactory.Reflection" Version="17.0.0" />
-    <PackageVersion Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.4.3" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />

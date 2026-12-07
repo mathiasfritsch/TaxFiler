@@ -6,17 +6,103 @@ A document and transaction management system for managing and automatically assi
 
 TaxFiler is a full-stack web application designed to manage financial transactions and associated documents. The system provides intelligent automatic assignment of documents to transactions based on multiple criteria such as amount, date, vendor, and reference numbers.
 
+## Local Development
+
+This section covers running the full stack locally (API + Angular SPA + PostgreSQL).
+
+### Prerequisites
+
+- [.NET SDK 11.0.100](https://dotnet.microsoft.com/download) (pinned in `global.json`)
+- [Node.js 20+](https://nodejs.org/) and npm (Angular 22)
+- [Docker](https://www.docker.com/products/docker-desktop/) (for the local PostgreSQL database)
+
+### 1. Start PostgreSQL
+
+The repository ships a `docker-compose.yml` with a local PostgreSQL instance that matches the
+default local connection string:
+
+```bash
+docker compose up -d
+```
+
+This starts a `taxfiler-postgres` container with:
+
+| Setting  | Value               |
+|----------|---------------------|
+| Database | `taxfiler`          |
+| User     | `taxfiler_user`     |
+| Password | `taxfiler_password` |
+| Port     | `5432`              |
+
+### 2. Configure user secrets
+
+The backend resolves its database connection string from user secrets. Point it at the local
+PostgreSQL instance started above:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:TaxFilerNeonDB" "Host=localhost;Port=5432;Database=taxfiler;Username=taxfiler_user;Password=taxfiler_password;SSL Mode=Prefer;Include Error Detail=true" --project TaxFiler.Server
+```
+
+Optional integrations (Google Drive, LlamaIndex):
+
+```bash
+dotnet user-secrets set "GoogleDriveSettings:GoogleApplicationCredentials" "<base64-service-account-json>" --project TaxFiler.Server
+dotnet user-secrets set "LlamaParse:ApiKey" "<llama-api-key>" --project TaxFiler.Server
+dotnet user-secrets set "LlamaParse:AgentId" "<agent-id>" --project TaxFiler.Server
+```
+
+### 3. Install frontend dependencies
+
+```bash
+cd taxfiler.client
+npm install
+```
+
+### 4. Start the application
+
+From the repository root:
+
+```bash
+dotnet run --project TaxFiler.Server --launch-profile https
+```
+
+This single command:
+
+1. Builds and starts the ASP.NET Core API.
+2. Applies pending EF Core migrations to the local database.
+3. Launches the Angular development server via the SPA proxy.
+
+| Service            | URL                            |
+|--------------------|--------------------------------|
+| Frontend (Angular) | `https://localhost:4200`       |
+| API (HTTPS)        | `https://localhost:7081`       |
+| API (HTTP)         | `http://localhost:5044`        |
+| Scalar API Reference | `https://localhost:7081/scalar/v1` |
+
+### Running the frontend separately (optional)
+
+The SPA proxy already starts the Angular dev server automatically, so you normally don't need
+this step. To run it manually:
+
+```bash
+cd taxfiler.client
+npm start
+```
+
+The dev server serves over HTTPS using the development certificate in
+`%APPDATA%\ASP.NET\https\taxfiler.client.pem` (generated automatically by the `prestart` script).
+
 ##  Architecture
 
-### Backend (.NET 10)
-- **TaxFiler.Server**: ASP.NET Core Web API with Swagger/OpenAPI
-- **TaxFiler.DB**: Entity Framework Core with PostgreSQL (NeonDB)
+### Backend (.NET 11)
+- **TaxFiler.Server**: ASP.NET Core Web API with Scalar API Reference
+- **TaxFiler.DB**: Entity Framework Core with PostgreSQL
 - **TaxFiler.Service**: Business logic and matching algorithms
 - **TaxFiler.Model**: Data models and DTOs
-- **TaxFiler.Service.Test**: Unit and integration tests
+- **TaxFiler.Service.Test**: Unit and integration tests (NUnit)
 
-### Frontend (Angular 21)
-- **taxfiler.client**: Angular Standalone Components with Material Design
+### Frontend (Angular 22)
+- **taxfiler.client**: Angular Standalone Components with Helix UI
 - **AG Grid**: High-performance data grids for transactions and documents
 
 ## Key Features
@@ -31,7 +117,7 @@ TaxFiler is a full-stack web application designed to manage financial transactio
 ### 2. Document Management
 - Google Drive integration
 - Document synchronization
-- Document upload and management
+- Document upload, preview and download
 - Metadata extraction (invoice number, date, amount)
 
 ### 3. Intelligent Document Assignment
@@ -59,12 +145,24 @@ Total Score = (Amount × 40%) + (Date × 30%) + (Vendor × 20%) + (Reference × 
 - Account-specific transaction views
 - CRUD operations for accounts
 
-### 5. AI Integration (LlamaIndex)
+### 5. Category Management
+- Organize transactions into tax-relevant categories
+- CRUD operations for categories
+- Categories link to transactions
+
+### 6. Known Businesses
+- Maintain a registry of known counterparties/vendors
+- Vendor normalization for document matching
+
+### 7. Database Migrations
+- Run EF Core migrations from the UI
+
+### 8. AI Integration (LlamaIndex)
 - Integration with LlamaIndex Cloud API
 - Intelligent document analysis
 - Bearer Token Authentication
 
-### 6. Document Parsing with LlamaIndex
+### 9. Document Parsing with LlamaIndex
 
 The system uses LlamaIndex Cloud API to automatically extract structured data from PDF invoices and receipts.
 
@@ -131,22 +229,23 @@ The `Parsed` flag is set to `true` after successful extraction, allowing the sys
 ## Technology Stack
 
 ### Backend
-- **.NET 10**: Modern C# web development
+- **.NET 11**: Modern C# web development
 - **ASP.NET Core**: RESTful API
 - **Entity Framework Core**: ORM
-- **PostgreSQL**: Relational database (NeonDB)
-- **Swashbuckle**: Swagger/OpenAPI documentation
+- **PostgreSQL**: Relational database
+- **Scalar**: API Reference documentation
 - **Microsoft Identity Web**: Entra ID Authentication
 - **Refit**: Type-safe HTTP Client
-- **xUnit**: Testing framework
+- **NUnit**: Testing framework
 
 ### Frontend
-- **Angular 21**: Modern web framework
-- **Angular Material**: UI Component Library
-- **AG Grid Community**: Enterprise-grade Data Grids
-- **TypeScript 5**: Type-safe JavaScript
+- **Angular 22**: Modern web framework
+- **Helix UI**: Component library and design system
+- **AG Grid**: High-performance data grids
+- **NgRx Signals**: Reactive state management
+- **TypeScript 6**: Type-safe JavaScript
 - **RxJS**: Reactive programming
-- **Karma/Jasmine**: Testing
+- **Playwright**: End-to-end testing
 
 ## Project Structure
 
@@ -181,22 +280,34 @@ TaxFiler/
 └── taxfiler.client/         # Angular Frontend
     └── src/
         └── app/
-            ├── transactions/
-            ├── documents/
-            ├── accounts/
-            ├── transaction-edit/
-            ├── document-edit/
+            ├── transactions/          # Transactions grid
+            ├── documents/             # Documents grid
+            ├── accounts/              # Accounts grid
+            ├── categories/            # Category management
+            ├── known-businesses/      # Known-business registry
+            ├── migrations/            # Run DB migrations from the UI
+            ├── transaction-add/       # Add transaction dialog
+            ├── transaction-edit/      # Edit transaction dialog
+            ├── document-add/          # Add document dialog
+            ├── document-edit/         # Edit document dialog
+            ├── document-preview/      # Document preview
+            ├── account-add/           # Add account dialog
+            ├── category-edit/         # Edit category dialog
+            ├── known-business-edit/   # Edit known business dialog
             ├── auto-assign-result-dialog/
-            └── shared/
+            ├── button-cell-renderer/  # AG Grid button cell
+            ├── actions-cell-renderer/ # AG Grid actions cell
+            ├── model/                 # Frontend models
+            └── shared/                # Shared components/services
 ```
 
 ##  Installation & Setup
 
 ### Prerequisites
-- .NET 10 SDK
-- Node.js 18+ and npm
-- PostgreSQL database (or NeonDB account)
-- Visual Studio 2022 or JetBrains Rider (optional)
+- .NET 11 SDK (pinned in `global.json`)
+- Node.js 20+ and npm
+- PostgreSQL database (local via `docker compose` or NeonDB)
+- Docker (optional, for the local PostgreSQL database)
 
 ### Backend Setup
 
@@ -226,7 +337,7 @@ dotnet ef database update
 
 4. **Google Drive Settings (optional)**
 ```bash
-dotnet user-secrets set "GoogleDriveSettings:FolderId" "<your-folder-id>" --project TaxFiler.Server
+dotnet user-secrets set "GoogleDriveSettings:GoogleApplicationCredentials" "<base64-service-account-json>" --project TaxFiler.Server
 ```
 
 5. **LlamaIndex Configuration (optional)**
@@ -237,11 +348,10 @@ dotnet user-secrets set "LlamaParse:ApiKey" "<your-api-key>" --project TaxFiler.
 
 6. **Start the backend**
 ```bash
-cd TaxFiler.Server
-dotnet run
+dotnet run --project TaxFiler.Server --launch-profile https
 ```
 
-API runs on: `https://localhost:7142`
+API runs on: `https://localhost:7081` (Scalar API Reference at `/scalar/v1`)
 
 ### Frontend Setup
 
@@ -263,21 +373,20 @@ Frontend runs on: `https://localhost:4200`
 The project uses Microsoft Entra ID (Azure AD) for authentication:
 
 - OAuth2 Authorization Code Flow
-- Swagger UI supports OAuth2 login
+- Scalar API Reference supports OAuth2 login
 - Configurable via `appsettings.json`
 
 ## Testing
 
-### Run unit tests
+### Run backend tests (NUnit)
 ```bash
-cd TaxFiler.Service.Test
 dotnet test
 ```
 
-### Frontend tests
+### Frontend end-to-end tests (Playwright)
 ```bash
 cd taxfiler.client
-npm test
+npm run test:e2e
 ```
 
 ### Test Coverage
@@ -289,44 +398,76 @@ npm test
 ## API Endpoints
 
 ### Transactions
-- `GET /api/transactions/gettransactions?yearMonth={yyyy-MM}&accountId={id}` - Get transactions
-- `POST /api/transactions/updateTransaction` - Update transaction
-- `POST /api/transactions/upload` - Import CSV
-- `POST /api/transactions/auto-assign?yearMonth={yyyy-MM}` - Auto-assignment
-- `DELETE /api/transactions/deleteTransaction/{id}` - Delete transaction
-- `GET /api/transactions/download?yearMonth={yyyy-MM}` - Export report
+- `GET /api/Transactions/GetTransactions?yearMonth={yyyy-MM}&accountId={id}` - Get transactions
+- `GET /api/Transactions/GetTransaction/{id}` - Get a transaction
+- `POST /api/Transactions/AddTransaction` - Create transaction
+- `POST /api/Transactions/UpdateTransaction` - Update transaction
+- `POST /api/Transactions/Upload` - Import CSV
+- `POST /api/Transactions/auto-assign?yearMonth={yyyy-MM}` - Auto-assign documents
+- `DELETE /api/Transactions/DeleteTransaction/{id}` - Delete transaction
+- `GET /api/Transactions/Download?yearMonth={yyyy-MM}` - Export CSV report
+- `GET /api/Transactions/DownloadExcel?yearMonth={yyyy-MM}` - Export Excel report
+- `GET /api/Transactions/{transactionId}/documents` - List linked documents
+- `POST /api/Transactions/{transactionId}/documents` - Link a document
+- `DELETE /api/Transactions/{transactionId}/documents/{documentId}` - Unlink a document
 
 ### Documents
-- `GET /api/documents/getdocuments?yearMonth={yyyy-MM}` - Get documents
-- `POST /api/documents` - Create/update document
-- `POST /api/documents/sync` - Google Drive sync
-- `POST /api/documents/parse/{documentId}` - Parse document with LlamaIndex AI
-- `DELETE /api/documents/{id}` - Delete document
+- `GET /api/Documents/GetDocuments?yearMonth={yyyy-MM}` - Get documents
+- `GET /api/Documents/GetDocument/{documentId}` - Get a document
+- `POST /api/Documents/AddDocument` - Create document
+- `POST /api/Documents/UpdateDocument` - Update document
+- `DELETE /api/Documents/DeleteDocument/{id}` - Delete document
+- `GET /api/Documents/DownloadDocument/{documentId}` - Download document file
+- `GET /api/Documents/PreviewDocument/{documentId}` - Preview document
+- `POST /api/Documents/SyncAllFolders` - Google Drive sync (all folders)
+- `POST /api/Documents/SyncFiles/{yearMonth}` - Google Drive sync (one month)
+- `POST /api/Documents/Parse/{documentId}` - Parse document with LlamaIndex
+- `POST /api/Documents/ParseAll/{yearMonth}` - Parse all documents in a month
+- `GET /api/Documents/FolderStructure` - Google Drive folder structure
 
 ### Accounts
-- `GET /api/accounts` - Get all accounts
-- `POST /api/accounts` - Create account
-- `PUT /api/accounts/{id}` - Update account
-- `DELETE /api/accounts/{id}` - Delete account
+- `GET /api/Accounts/GetAccounts` - Get all accounts
+- `POST /api/Accounts/AddAccount` - Create account
+- `POST /api/Accounts/UpdateAccount` - Update account
+- `DELETE /api/Accounts/DeleteAccount/{id}` - Delete account
+
+### Categories
+- `GET /api/Categories` - Get all categories
+- `GET /api/Categories/{id}` - Get a category
+- `POST /api/Categories` - Create category
+- `PUT /api/Categories/{id}` - Update category
+- `DELETE /api/Categories/{id}` - Delete category
+
+### Known Businesses
+- `GET /api/KnownBusinesses` - Get all known businesses
+- `GET /api/KnownBusinesses/{id}` - Get a known business
+- `POST /api/KnownBusinesses` - Create known business
+- `PUT /api/KnownBusinesses/{id}` - Update known business
+- `DELETE /api/KnownBusinesses/{id}` - Delete known business
 
 ### Document Matching
-- `GET /api/documentmatching/match/{transactionId}` - Find matches for transaction
-- `POST /api/documentmatching/assign` - Assign document
+- `GET /api/DocumentMatching/matches/{transactionId}` - Find matches for a transaction
+- `POST /api/DocumentMatching/batch-matches` - Batch document matching
+- `GET /api/DocumentMatching/configuration` - Get matching configuration
+
+### Database
+- `GET /api/DB/TestDB` - Test database connection
+- `GET /api/DB/RunMigrations` - Run EF Core migrations
 
 ## UI Features
 
-### Material Design
-- Consistent Material Design Components
-- Responsive layout
-- Material dialogs for edit operations
-- Material buttons, forms, and inputs
+### Helix UI
+- Helix design system components (buttons, inputs, selects, checkboxes)
+- Helix app shell with theming
+- Dialogs for edit operations
+- German localization
 
 ### AG Grid Features
 - Sorting and filtering
 - Inline editing
-- Custom cell renderer for buttons
+- Custom cell renderers for buttons and actions
 - German localization
-- Checkbox editors
+- Helix grid theme
 
 ### Navigation
 - Monthly navigation (Previous/Next)
@@ -357,7 +498,7 @@ public class MatchingConfiguration
 
 ### Code Style
 - C#: Standard Microsoft Conventions
-- TypeScript: ESLint + Prettier
+- TypeScript: Angular style guide
 - Standalone Components (no NgModules)
 - New Angular Control Flow Syntax (`@if`, `@for`)
 
@@ -369,13 +510,12 @@ public class MatchingConfiguration
 - Environment variables for production
 
 ### Docker Support
-- `docker-compose.yml` available
-- Containerized deployment possible
+- `docker-compose.yml` provides a local PostgreSQL instance for development
 
 ## Additional Documentation
 
 - **AGENTS.md**: Development notes and agent context
-- **API Documentation**: Swagger UI at `/swagger`
+- **API Documentation**: Scalar API Reference at `/scalar/v1`
 - **Database Migrations**: `TaxFiler.DB/Migrations/`
 
 ## 🔗 Links
@@ -383,5 +523,6 @@ public class MatchingConfiguration
 - [Entity Framework Core Documentation](https://docs.microsoft.com/en-us/ef/core/)
 - [Angular Documentation](https://angular.io/docs)
 - [AG Grid Documentation](https://www.ag-grid.com/angular-data-grid/)
-- [Material Design](https://material.angular.io/)
+- [Helix UI (npm)](https://www.npmjs.com/package/@gravionlabs/helix-ui)
+- [Scalar ASP.NET Core Integration](https://scalar.com/products/api-references/integrations/aspnetcore/integration)
 

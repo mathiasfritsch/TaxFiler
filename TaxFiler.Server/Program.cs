@@ -1,7 +1,7 @@
 using Microsoft.Identity.Web;
 using Microsoft.Identity.Web.UI;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
-using Swashbuckle.AspNetCore.SwaggerGen;
 using TaxFiler.DB;
 using TaxFiler.Model;
 using TaxFiler.Service;
@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Refit;
 using TaxFiler.Service.LlamaClient;
 using TaxFiler.Service.LlamaIndex;
+using Scalar.AspNetCore;
 
 namespace TaxFiler.Server;
 
@@ -57,47 +58,48 @@ public class Program
             .AddHttpMessageHandler<LlamaBearerTokenHandler>();
             
         builder.Services.AddControllers();
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
         builder.Services.AddMicrosoftIdentityWebAppAuthentication(builder.Configuration, "EntraId");
-        builder.Services.AddSwaggerGen(c =>
+        builder.Services.AddOpenApi("v1", options =>
         {
-            c.SwaggerDoc("v1", new OpenApiInfo { Title = "TaxFiler API", Version = "v1" });
-            c.CustomSchemaIds(x => x.FullName);
-            c.CustomOperationIds(apiDesc
-                => apiDesc.TryGetMethodInfo(out var methodInfo) ? methodInfo.Name : null);
-            c.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
+            options.AddDocumentTransformer((document, _, _) =>
             {
-                Description = "EntraId",
-                Name = "oauth2",
-                Type = SecuritySchemeType.OAuth2,
-                Flows = new OpenApiOAuthFlows
+                var info = document.Info ?? new OpenApiInfo();
+                info.Title = "TaxFiler API";
+                info.Version = "v1";
+                document.Info = info;
+
+                var components = document.Components ?? new OpenApiComponents();
+                var securitySchemes = components.SecuritySchemes ?? new Dictionary<string, IOpenApiSecurityScheme>();
+                securitySchemes.Add("oauth2", new OpenApiSecurityScheme
                 {
-                    AuthorizationCode = new OpenApiOAuthFlow
+                    Description = "EntraId",
+                    Type = SecuritySchemeType.OAuth2,
+                    Flows = new OpenApiOAuthFlows
                     {
-                        AuthorizationUrl =
-                            new Uri(
-                                "https://login.microsoftonline.com/b925eae5-3023-4f8d-8414-8c56b7cee858/oauth2/v2.0/authorize"),
-                        TokenUrl = new Uri(
-                            "https://login.microsoftonline.com/b925eae5-3023-4f8d-8414-8c56b7cee858/oauth2/v2.0/token"),
-                        Scopes = new Dictionary<string, string>
+                        AuthorizationCode = new OpenApiOAuthFlow
                         {
+                            AuthorizationUrl =
+                                new Uri(
+                                    "https://login.microsoftonline.com/b925eae5-3023-4f8d-8414-8c56b7cee858/oauth2/v2.0/authorize"),
+                            TokenUrl = new Uri(
+                                "https://login.microsoftonline.com/b925eae5-3023-4f8d-8414-8c56b7cee858/oauth2/v2.0/token"),
+                            Scopes = new Dictionary<string, string>
                             {
-                                "api://533594db-31dc-4f88-83e9-b9c0f3a47922/default_access", "Access as User"
+                                { "api://533594db-31dc-4f88-83e9-b9c0f3a47922/default_access", "Access as User" }
                             }
                         }
                     }
-                }
-            });
-            c.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
-            {
+                });
+                components.SecuritySchemes = securitySchemes;
+                document.Components = components;
+
+                document.Security ??= new List<OpenApiSecurityRequirement>();
+                document.Security.Add(new OpenApiSecurityRequirement
                 {
-                    new OpenApiSecuritySchemeReference("oauth2", doc, null!),
-                    new List<string>
-                    {
-                        "api://533594db-31dc-4f88-83e9-b9c0f3a47922/default_access"
-                    }
-                }
+                    [new OpenApiSecuritySchemeReference("oauth2", document, null)] = new List<string>()
+                });
+
+                return Task.CompletedTask;
             });
         });
 
@@ -124,13 +126,17 @@ public class Program
 
         if (app.Environment.IsDevelopment())
         {
-            app.UseSwagger();
-            app.UseSwaggerUI(c =>
+            app.MapOpenApi();
+            app.MapScalarApiReference(options =>
             {
-                c.SwaggerEndpoint("/swagger/v1/swagger.json", "TaxFiler API");
-                c.OAuthClientId("533594db-31dc-4f88-83e9-b9c0f3a47922");
-                c.OAuthUsePkce();
-                c.OAuthScopeSeparator(" ");
+                options.AddPreferredSecuritySchemes("oauth2");
+                options.AddAuthorizationCodeFlow("oauth2", flow =>
+                {
+                    flow.ClientId = "533594db-31dc-4f88-83e9-b9c0f3a47922";
+                    flow.Pkce = Pkce.Sha256;
+                });
+                options.AddDefaultScopes("oauth2",
+                    new[] { "api://533594db-31dc-4f88-83e9-b9c0f3a47922/default_access" });
             });
         }
 
