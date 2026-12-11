@@ -1,14 +1,13 @@
 ﻿using Google.Apis.Drive.v3;
-using Google.Apis.Services;
-using System.Text;
-using Microsoft.Extensions.Options;
 using TaxFiler.Model;
 using TaxFiler.Model.Dto;
 
 namespace TaxFiler.Service
 {
-    public class GoogleDriveService(IOptions<GoogleDriveSettings> settings) : IGoogleDriveService
+    public class GoogleDriveService(IGoogleDriveServiceFactory driveServiceFactory) : IGoogleDriveService
     {
+        private DriveService CreateDriveService() => driveServiceFactory.CreateDriveService();
+
         public async Task<List<FileData>> GetFilesAsync(DateOnly date)
         {
             var service =  CreateDriveService();
@@ -88,23 +87,6 @@ namespace TaxFiler.Service
             {
                 YearFolders = yearFolderDtos
             };
-        }
-
-        private DriveService CreateDriveService()
-        {
-            string[] scopes = [DriveService.Scope.DriveReadonly];
-
-            string secretEnc = settings.Value.GoogleApplicationCredentials;
-            byte[] decodedBytes = Convert.FromBase64String(secretEnc);
-            string decodedString = Encoding.UTF8.GetString(decodedBytes);
-
-            var credential = Google.Apis.Auth.OAuth2.GoogleCredential.FromJson(decodedString).CreateScoped(scopes);
-
-            return new DriveService(new BaseClientService.Initializer()
-            {
-                HttpClientInitializer = credential,
-                ApplicationName = "TaxFiler",
-            });
         }
 
         private async Task<List<MonthFolderDto>> GetMonthFoldersAsync(DriveService service, string yearFolderId)

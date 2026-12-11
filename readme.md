@@ -383,6 +383,44 @@ The project uses Microsoft Entra ID (Azure AD) for authentication:
 dotnet test
 ```
 
+The default run covers the unit and service tests in `TaxFiler.Service.Test`.
+Integration tests live in `TaxFiler.IntegrationTests` and are excluded from the
+default run because they need Docker. They spin up a real PostgreSQL database
+with Testcontainers and mock the external APIs (Google Drive and LlamaIndex
+Cloud) with WireMock, and they use realistic but fully anonymized seed data
+(fictional vendors, invoice numbers and amounts), so no real transactions or
+documents are reproduced. On GitHub the suite is available as a manually
+triggered workflow (`.github/workflows/integration-tests.yml`) and is disabled
+by default.
+
+### Running integration tests
+
+Requirements: a running Docker daemon (Docker Desktop on Windows/macOS, or the
+Docker service on Linux). Testcontainers pulls the `postgres:16-alpine` image on
+the first run.
+
+```bash
+dotnet test TaxFiler.IntegrationTests/TaxFiler.IntegrationTests.csproj
+```
+
+What the integration tests exercise:
+
+- `SyncServiceIntegrationTests` — Google Drive sync (via WireMock)
+- `ParseServiceIntegrationTests` — LlamaIndex parsing (via WireMock)
+- `DocumentMatchingIntegrationTests` — document matching and auto-assignment against real PostgreSQL
+- `EndToEndIntegrationTests` — full sync → parse → auto-assign flow
+
+> **Windows note:** on machines where a security policy restricts processes
+> launched from certain folders (for example a repo checked out under
+> `C:\projects`), the VSTest testhost may fail with `Access denied` when it
+> tries to open the Docker named pipe. If that happens, run the built test
+> assembly from a folder outside the restricted path instead:
+>
+> ```powershell
+> robocopy TaxFiler.IntegrationTests\bin\Debug\net11.0 %TEMP%\taxfiler-itest /E
+> dotnet vstest %TEMP%\taxfiler-itest\TaxFiler.IntegrationTests.dll
+> ```
+
 ### Frontend end-to-end tests (Playwright)
 ```bash
 cd taxfiler.client

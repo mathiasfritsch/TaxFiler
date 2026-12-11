@@ -1,0 +1,42 @@
+name: Integration Tests
+
+# Intentionally manual-only: the integration tests need Docker (Testcontainers)
+# and are not part of the default CI run. Trigger this workflow from the
+# "Actions" tab to run them against a real PostgreSQL container with WireMock
+# standing in for Google Drive and LlamaIndex.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to run integration tests on'
+        required: true
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    name: Run integration tests
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Set up .NET Core
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0'
+
+      - name: Set up dependency caching for faster builds
+        uses: actions/cache@v3
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Run integration tests
+        run: dotnet test TaxFiler.IntegrationTests/TaxFiler.IntegrationTests.csproj --configuration Release

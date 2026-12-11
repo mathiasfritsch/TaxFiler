@@ -25,6 +25,7 @@ public class Program
         builder.Services.AddScoped<ISyncService, SyncService>();
         builder.Services.AddScoped<IParseService, ParseService>();
         builder.Services.AddScoped<IGoogleDriveService, GoogleDriveService>();
+        builder.Services.AddScoped<IGoogleDriveServiceFactory, GoogleDriveServiceFactory>();
         builder.Services.AddScoped<IDocumentService, DocumenService>();
         builder.Services.AddScoped<ITransactionService, TransactionService>();
         builder.Services.AddScoped<IAccountService, AccountService>();

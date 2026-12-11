@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <RootNamespace>TaxFiler.IntegrationTests</RootNamespace>
+        <!-- The vstest testhost crashes on Windows in some environments (Win32Exception
+             "Access denied" while attaching to the parent process). This switch disables
+             that parent-process monitoring; it is only used to kill the testhost when its
+             parent exits, which is not needed for local or CI runs. -->
+        <_MSTestEnableParentProcessQuery>false</_MSTestEnableParentProcessQuery>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Extensions.Configuration" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="NUnit" />
+        <PackageReference Include="NUnit.Analyzers">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="NUnit3TestAdapter" />
+        <PackageReference Include="Refit.HttpClientFactory.Reflection" />
+        <PackageReference Include="Testcontainers.PostgreSql" />
+        <PackageReference Include="WireMock.Net" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="NUnit.Framework" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\TaxFiler.Service\TaxFiler.Service.csproj" />
+    </ItemGroup>
+
+</Project>
