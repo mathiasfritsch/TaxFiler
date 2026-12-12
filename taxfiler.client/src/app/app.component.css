@@ -1,1 +1,19 @@
 /* App-level layout is provided by HelixAppLayout. */
+
+.month-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.month-selector__input {
+  border: 1px solid var(--h-inputtext-border-color, var(--h-content-border-color));
+  background: var(--h-inputtext-background, transparent);
+  color: var(--text-color, inherit);
+  border-radius: var(--h-border-radius-md, 6px);
+  font: inherit;
+  font-size: 0.875rem;
+  height: var(--helix-control-height, 32px);
+  padding: 0 6px;
+  width: 9.5rem;
+}

@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { ColDef } from 'ag-grid-community';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Component, OnInit, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { Subscription } from 'rxjs';
 import {
   helixGridTheme,
   currencyFormatter,
@@ -14,13 +15,13 @@ import {
 } from '@gravionlabs/helix-ag-grid';
 
 import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
-import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
 import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { DocumentEditComponent } from '../document-edit/document-edit.component';
 import { DocumentAddComponent } from '../document-add/document-add.component';
 import { DocumentPreviewComponent } from '../document-preview/document-preview.component';
 import { Document } from '../model/document';
 import { SearchService } from '../search.service';
+import { GlobalActionsService } from '../global-actions.service';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -32,16 +33,18 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
 })
-export class DocumentsComponent implements OnInit {
+export class DocumentsComponent implements OnInit, OnDestroy {
   readonly documents = signal<Document[]>([]);
   readonly yearMonth = signal<string | null>(null);
-  readonly isParsingAll = signal(false);
   readonly isFullView = signal(false);
+
+  private refreshSubscription?: Subscription;
 
   readonly theme = helixGridTheme;
   localeText = AG_GRID_LOCALE_DE;
 
   readonly searchService = inject(SearchService);
+  private readonly actions = inject(GlobalActionsService);
 
   private readonly compactColDefs: ColDef[] = [
     {
@@ -185,61 +188,18 @@ export class DocumentsComponent implements OnInit {
         Array.isArray(params.value) ? params.value.join(', ') : '',
     },
     {
-      headerName: 'Edit',
-      cellRenderer: ButtonCellRendererComponent,
+      headerName: 'Aktionen',
+      cellRenderer: ActionsCellRendererComponent,
       cellRendererParams: {
-        onClickCallback: (data: any) => this.openEditDialog(data),
-        buttonText: 'Edit',
-        enabled: true,
+        onEdit: (data: any) => this.openEditDialog(data),
+        onParse: (data: any, comp: any) => this.parseDocument(data, comp),
+        onPreview: (data: any) => this.openPreviewDialog(data),
+        downloadUrl: (id: number) => `/api/documents/DownloadDocument/${id}`,
+        onDelete: (data: any, comp: any) => this.deleteDocument(data, comp),
       },
       editable: false,
-      maxWidth: 120,
-    },
-    {
-      headerName: 'Parse',
-      cellRenderer: ButtonCellRendererComponent,
-      cellRendererParams: {
-        onClickCallback: (data: any, button: any) => this.parseDocument(data, button),
-        buttonText: 'Parse',
-        enabled: true,
-      },
-      editable: false,
-      maxWidth: 120,
-    },
-    {
-      headerName: 'Preview',
-      cellRenderer: ButtonCellRendererComponent,
-      cellRendererParams: {
-        onClickCallback: (data: any) => this.openPreviewDialog(data),
-        buttonText: 'Preview',
-        enabled: true,
-      },
-      editable: false,
-      maxWidth: 120,
-    },
-    {
-      headerName: 'Download',
-      field: 'id',
-      cellRenderer: (params: any) => {
-        const link = document.createElement('a');
-        link.href = `/api/documents/DownloadDocument/${params.value}`;
-        link.textContent = 'Download';
-        link.target = '_blank';
-        return link;
-      },
-      editable: false,
-      maxWidth: 120,
-    },
-    {
-      headerName: 'Delete',
-      cellRenderer: ButtonCellRendererComponent,
-      cellRendererParams: {
-        onClickCallback: (data: any, button: any) => this.deleteDocument(data, button),
-        buttonText: 'Delete',
-        enabled: true,
-      },
-      editable: false,
-      maxWidth: 120,
+      minWidth: 170,
+      maxWidth: 200,
     },
   ];
 
@@ -258,10 +218,13 @@ export class DocumentsComponent implements OnInit {
     private dialog: HxDialogService,
     private http: HttpClient,
     private route: ActivatedRoute,
-    private router: Router,
   ) {}
 
   ngOnInit() {
+    this.refreshSubscription = this.actions.documentsRefresh$.subscribe(() =>
+      this.getDocuments()
+    );
+
     this.route.paramMap.subscribe(params => {
       this.yearMonth.set(params.get('yearMonth'));
       // Keep the transaction-link column in compact view in sync with the current yearMonth
@@ -282,6 +245,10 @@ export class DocumentsComponent implements OnInit {
         });
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.refreshSubscription?.unsubscribe();
   }
 
   getDocuments() {
@@ -319,71 +286,31 @@ export class DocumentsComponent implements OnInit {
     });
   }
 
-  parseDocument(document: Document, button: ButtonCellRendererComponent) {
-    button.enabled = false;
+  parseDocument(document: Document, component: ActionsCellRendererComponent) {
     this.http.post<any>(`/api/documents/parse/${document.id}`, {}).subscribe({
       next: () => {
-        button.enabled = true;
+        component.parseEnabled = true;
         this.getDocuments();
       },
       error: () => {
-        button.enabled = true;
+        component.parseEnabled = true;
         this.getDocuments();
         alert('There was an error parsing the document');
       },
     });
   }
 
-  synchronize() {
-    this.http.post(`/api/documents/syncfiles/${this.yearMonth()}`, {}).subscribe({
-      next: () => this.getDocuments(),
-      error: error => console.error('There was an error!', error),
-    });
-  }
-
-  parseAll() {
-    const yearMonth = this.yearMonth();
-    if (!yearMonth || this.isParsingAll()) {
-      return;
-    }
-
-    this.isParsingAll.set(true);
-    this.http.post(`/api/documents/parseall/${yearMonth}`, {}).subscribe({
-      next: () => {
-        this.isParsingAll.set(false);
-        this.getDocuments();
-      },
-      error: () => {
-        this.isParsingAll.set(false);
-        this.getDocuments();
-        alert('There was an error parsing the documents');
-      },
-    });
-  }
-
-  deleteDocument(document: Document, button: any) {
-    button.enabled = false;
+  deleteDocument(document: Document, component: ActionsCellRendererComponent) {
     this.http.delete<any>(`/api/documents/deleteDocument/${document.id}`, {}).subscribe({
       next: () => {
-        button.enabled = true;
+        component.deleteEnabled = true;
         this.getDocuments();
       },
       error: () => {
-        button.enabled = true;
+        component.deleteEnabled = true;
         alert('There was an error deleting the document');
       },
     });
-  }
-
-  switchMonth(offset: number) {
-    const current = this.yearMonth();
-    if (!current) {
-      return;
-    }
-    const [year, month] = current.split('-').map(Number);
-    const date = new Date(year, month - 1 + offset, 1);
-    const newYearMonth = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`;
-    this.router.navigate([`/documents/${newYearMonth}`]).then();
   }
 
   toggleView() {

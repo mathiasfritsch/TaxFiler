@@ -130,16 +130,17 @@ test.describe('Transactions Page', () => {
     // Helix app shell renders (nav rail + topbar + content panel)
     await expect(page.locator('helix-app-layout')).toBeVisible();
 
-    // Toolbar actions
-    await expect(page.locator('[data-id="nav-upload-button"]')).toBeVisible();
-    await expect(page.locator('[data-id="nav-download-report-button"]')).toBeVisible();
-
-    // Month navigation buttons
+    // Global month selector in the topbar
+    await expect(page.locator('[data-id="month-selector-input"]')).toBeVisible();
     await expect(page.locator('[data-id="nav-previous-month"]')).toBeVisible();
     await expect(page.locator('[data-id="nav-next-month"]')).toBeVisible();
 
-    // Auto-assign button
-    await expect(page.locator('[data-id="auto-assign-button"]')).toBeVisible();
+    // Global actions under the navigation in the sidebar
+    const navRail = page.locator('helix-nav-rail');
+    await expect(navRail).toContainText('Aktionen');
+    await expect(navRail).toContainText('Dokumente automatisch zuordnen');
+    await expect(navRail).toContainText('Report herunterladen');
+    await expect(navRail).toContainText('Transaktionen hochladen');
 
     // Take a final screenshot for the report and attach
     const finalScreenshot = await page.screenshot({ fullPage: true });

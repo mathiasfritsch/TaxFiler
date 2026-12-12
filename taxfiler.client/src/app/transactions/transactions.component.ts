@@ -1,9 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ColDef, CellValueChangedEvent, CellClickedEvent } from 'ag-grid-community';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ActivatedRoute } from '@angular/router';
+import { ColDef, CellClickedEvent, CellContextMenuEvent } from 'ag-grid-community';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
-import { combineLatest, firstValueFrom, forkJoin } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
 
 import { AgGridAngular } from 'ag-grid-angular';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
@@ -19,9 +19,8 @@ import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-c
 import { TransactionEditComponent } from '../transaction-edit/transaction-edit.component';
 import { TransactionAddComponent } from '../transaction-add/transaction-add.component';
 import { Transaction } from '../model/transaction';
-import { AutoAssignResult } from '../model/auto-assign-result';
-import { AutoAssignResultDialogComponent } from '../auto-assign-result-dialog/auto-assign-result-dialog.component';
 import { SearchService } from '../search.service';
+import { GlobalActionsService } from '../global-actions.service';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -37,13 +36,14 @@ ModuleRegistry.registerModules([AllCommunityModule]);
     CurrencyPipe,
   ]
 })
-export class TransactionsComponent implements OnInit {
+export class TransactionsComponent implements OnInit, OnDestroy {
   readonly transactions = signal<any[]>([]);
   readonly yearMonth = signal<string | null>(null);
   readonly accountId = signal<number | null>(null);
-  readonly isAutoAssigning = signal(false);
   readonly isFullView = signal(false);
-  readonly selectedTransactions = signal<any[]>([]);
+  readonly contextMenu = signal<{ x: number; y: number; transaction: any } | null>(null);
+
+  private refreshSubscription?: Subscription;
 
   readonly incomingSum = computed(() => {
     const rows = this.transactions().filter(t => t.isIncomeTaxRelevant && !t.isOutgoing);
@@ -67,6 +67,7 @@ export class TransactionsComponent implements OnInit {
   localeText = AG_GRID_LOCALE_DE;
 
   readonly searchService = inject(SearchService);
+  private readonly actions = inject(GlobalActionsService);
 
   amountCellStyle = (params: any) => {
     const base = typeof numberCellStyle === 'function'
@@ -257,18 +258,6 @@ export class TransactionsComponent implements OnInit {
         : '',
     },
     {
-      field: 'isSalesTaxRelevant',
-      headerName: 'Umsatzsteuerrelevant',
-      editable: true,
-      cellEditor: 'agCheckboxCellEditor',
-    },
-    {
-      field: 'isIncomeTaxRelevant',
-      headerName: 'Einkommenssteuerrelevant',
-      editable: true,
-      cellEditor: 'agCheckboxCellEditor',
-    },
-    {
       headerName: 'Aktionen',
       cellRenderer: ActionsCellRendererComponent,
       cellRendererParams: {
@@ -295,11 +284,14 @@ export class TransactionsComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private route: ActivatedRoute,
-    private router: Router,
     private dialog: HxDialogService
   ) {}
 
   ngOnInit() {
+    this.refreshSubscription = this.actions.transactionsRefresh$.subscribe(() =>
+      this.getTransactions(this.yearMonth())
+    );
+
     combineLatest([this.route.paramMap, this.route.queryParams]).subscribe(([params, queryParams]) => {
       const yearMonth = params.get('yearMonth');
       const transactionId = params.get('transactionId');
@@ -316,6 +308,10 @@ export class TransactionsComponent implements OnInit {
         });
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.refreshSubscription?.unsubscribe();
   }
 
   getTransactions(yearMonth: string | null) {
@@ -348,35 +344,6 @@ export class TransactionsComponent implements OnInit {
     });
   }
 
-  switchMonth(offset: number) {
-    const current = this.yearMonth();
-    if (!current) {
-      return;
-    }
-    const [year, month] = current.split('-').map(Number);
-    const date = new Date(year, month - 1 + offset, 1);
-    const newYearMonth = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`;
-    const queryParams = this.accountId() ? { accountId: this.accountId() } : {};
-    this.router.navigate([`/transactions/${newYearMonth}`], { queryParams }).then();
-  }
-
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (file) {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const headers = new HttpHeaders();
-      headers.append('Content-Type', 'multipart/form-data');
-
-      this.http.post('/api/transactions/upload?', formData, { headers }).subscribe({
-        next: () => this.getTransactions(this.yearMonth()),
-        error: error => console.error('There was an error!', error)
-      });
-    }
-  }
-
   deleteTransaction(transaction: Transaction, component: ActionsCellRendererComponent) {
     this.http.delete(`/api/transactions/deleteTransaction/${transaction.id}`).subscribe({
       next: () => {
@@ -389,62 +356,36 @@ export class TransactionsComponent implements OnInit {
     });
   }
 
-  downloadReport() {
-    let url = `/api/transactions/downloadExcel?yearMonth=${this.yearMonth()}`;
-    if (this.accountId()) {
-      url += `&accountId=${this.accountId()}`;
-    }
-    window.location.href = url;
-  }
-
-  onCellValueChanged(event: CellValueChangedEvent) {
-    const transaction = event.data;
-    this.http.post('/api/transactions/updateTransaction', { ...transaction }).subscribe({
-      next: () => console.log('Transaction updated successfully'),
-      error: () => this.getTransactions(this.yearMonth())
-    });
-  }
-
-  onSelectionChanged(event: any) {
-    this.selectedTransactions.set(event.api.getSelectedRows());
-  }
-
-  setSelectedTaxRelevance(field: 'isSalesTaxRelevant' | 'isIncomeTaxRelevant', value: boolean) {
-    const selected = this.selectedTransactions();
-    if (selected.length === 0) {
-      return;
-    }
-    const updates = selected.map(row => {
-      const updated = { ...row, [field]: value };
-      return this.http.post('/api/transactions/updateTransaction', updated);
-    });
-    forkJoin(updates).subscribe({
-      next: () => this.getTransactions(this.yearMonth()),
-      error: () => this.getTransactions(this.yearMonth()),
-    });
-  }
-
   toggleView() {
     this.isFullView.update(v => !v);
   }
 
-  async autoAssignDocuments(): Promise<void> {
-    if (this.isAutoAssigning()) {
+  onCellContextMenu(event: CellContextMenuEvent): void {
+    const mouseEvent = event.event;
+    mouseEvent?.preventDefault();
+
+    const transaction = event.data;
+    if (!transaction) {
       return;
     }
-    this.isAutoAssigning.set(true);
-    try {
-      const url = `/api/transactions/auto-assign?yearMonth=${this.yearMonth()}`;
-      const result = await firstValueFrom(this.http.post<AutoAssignResult>(url, {}));
-      if (result) {
-        this.dialog.open(AutoAssignResultDialogComponent, { width: '500px', data: result });
-      }
-      this.getTransactions(this.yearMonth());
-    } catch (error) {
-      console.error('Error during auto-assignment:', error);
-      alert('An error occurred during auto-assignment. Please try again.');
-    } finally {
-      this.isAutoAssigning.set(false);
-    }
+
+    this.contextMenu.set({
+      x: mouseEvent instanceof MouseEvent ? mouseEvent.clientX : 0,
+      y: mouseEvent instanceof MouseEvent ? mouseEvent.clientY : 0,
+      transaction,
+    });
+  }
+
+  closeContextMenu(): void {
+    this.contextMenu.set(null);
+  }
+
+  setTaxRelevance(transaction: any, field: 'isSalesTaxRelevant' | 'isIncomeTaxRelevant', value: boolean): void {
+    this.closeContextMenu();
+    const updated = { ...transaction, [field]: value };
+    this.http.post('/api/transactions/updateTransaction', updated).subscribe({
+      next: () => this.getTransactions(this.yearMonth()),
+      error: () => this.getTransactions(this.yearMonth()),
+    });
   }
 }

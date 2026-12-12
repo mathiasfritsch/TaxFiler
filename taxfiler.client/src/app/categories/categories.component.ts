@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnInit, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AgGridAngular } from 'ag-grid-angular';
-import { AllCommunityModule, CellClickedEvent, ColDef, ModuleRegistry } from 'ag-grid-community';
+import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { helixGridTheme } from '@gravionlabs/helix-ag-grid';
 import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
-import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
+import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { Category } from '../model/category';
 import { CategoryEditComponent } from '../category-edit/category-edit.component';
 import { SearchService } from '../search.service';
@@ -30,28 +30,15 @@ export class CategoriesComponent implements OnInit {
     { field: 'id', headerName: 'ID', width: 80 },
     { field: 'name', headerName: 'Name', flex: 1 },
     {
-      headerName: 'Bearbeiten',
-      cellRenderer: ButtonCellRendererComponent,
+      headerName: 'Aktionen',
+      cellRenderer: ActionsCellRendererComponent,
       cellRendererParams: {
-        onClickCallback: (data: Category) => this.openEditDialog(data),
-        buttonText: 'Edit',
-        enabled: true,
-        dataId: 'button-edit'
+        onEdit: (data: Category) => this.openEditDialog(data),
+        onDelete: (data: Category, component: ActionsCellRendererComponent) => this.deleteCategory(data, component),
       },
       editable: false,
-      maxWidth: 120
-    },
-    {
-      headerName: 'Löschen',
-      cellRenderer: ButtonCellRendererComponent,
-      cellRendererParams: {
-        onClickCallback: (data: Category, button: any) => this.deleteCategory(data, button),
-        buttonText: 'Delete',
-        enabled: true,
-        dataId: 'button-delete'
-      },
-      editable: false,
-      maxWidth: 120
+      minWidth: 110,
+      maxWidth: 140
     }
   ];
 
@@ -88,14 +75,14 @@ export class CategoriesComponent implements OnInit {
     });
   }
 
-  deleteCategory(category: Category, button: any): void {
+  deleteCategory(category: Category, component: ActionsCellRendererComponent): void {
     this.http.delete(`/api/categories/${category.id}`).subscribe({
       next: () => {
-        button.enabled = true;
+        component.deleteEnabled = true;
         this.loadCategories();
       },
       error: () => {
-        button.enabled = true;
+        component.deleteEnabled = true;
       }
     });
   }

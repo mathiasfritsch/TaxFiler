@@ -1,8 +1,4 @@
 <div class="page-toolbar">
-  <button hx-button variant="outlined" size="small" (click)="switchMonth(-1)" data-id="nav-previous-month">‹ Vorheriger Monat</button>
-  <span class="month-label">{{ yearMonth() }}</span>
-  <button hx-button variant="outlined" size="small" (click)="switchMonth(1)" data-id="nav-next-month">Nächster Monat ›</button>
-
   <span class="spacer"></span>
 
   <button
@@ -13,24 +9,6 @@
     data-id="toggle-view-button">
     {{ isFullView() ? 'Kompaktansicht' : 'Vollansicht' }}
   </button>
-  <button hx-button severity="primary" (click)="autoAssignDocuments()" [disabled]="isAutoAssigning()" data-id="auto-assign-button">
-    Auto-Assign Documents
-  </button>
-  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isSalesTaxRelevant', true)" [disabled]="selectedTransactions().length === 0" data-id="mark-ust-relevant-button">
-    USt relevant
-  </button>
-  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isSalesTaxRelevant', false)" [disabled]="selectedTransactions().length === 0" data-id="unmark-ust-relevant-button">
-    USt nicht relevant
-  </button>
-  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isIncomeTaxRelevant', true)" [disabled]="selectedTransactions().length === 0" data-id="mark-est-relevant-button">
-    ESt relevant
-  </button>
-  <button hx-button variant="outlined" (click)="setSelectedTaxRelevance('isIncomeTaxRelevant', false)" [disabled]="selectedTransactions().length === 0" data-id="unmark-est-relevant-button">
-    ESt nicht relevant
-  </button>
-  <button hx-button variant="outlined" (click)="downloadReport()" data-id="nav-download-report-button">Download Report</button>
-  <button hx-button variant="outlined" (click)="fileInput.click()" data-id="nav-upload-button">Upload</button>
-  <input type="file" #fileInput hidden (change)="onFileSelected($event)" />
 
   <button hx-button severity="primary" type="button" (click)="openAddDialog()" data-id="add-transaction-button">
     <i class="pi pi-plus" aria-hidden="true"></i>
@@ -71,10 +49,29 @@
   [columnDefs]="colDefs"
   [defaultColDef]="defaultColDef"
   [quickFilterText]="searchService.searchText()"
-  editType="fullRow"
   [localeText]="localeText"
-  [rowSelection]="{ mode: 'multiRow', selectAll: 'filtered' }"
-  [rowMultiSelectWithClick]="true"
-  (selectionChanged)="onSelectionChanged($event)"
-  (cellValueChanged)="onCellValueChanged($event)">
+  (cellContextMenu)="onCellContextMenu($event)">
 </ag-grid-angular>
+
+@if (contextMenu(); as ctx) {
+  <div class="context-menu-backdrop" (click)="closeContextMenu()" (contextmenu)="closeContextMenu()"></div>
+  <div
+    class="context-menu"
+    [style.left.px]="ctx.x"
+    [style.top.px]="ctx.y"
+    (click)="$event.stopPropagation()">
+    <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isSalesTaxRelevant', true)">
+      USt relevant
+    </button>
+    <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isSalesTaxRelevant', false)">
+      USt nicht relevant
+    </button>
+    <div class="context-menu-divider"></div>
+    <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isIncomeTaxRelevant', true)">
+      ESt relevant
+    </button>
+    <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isIncomeTaxRelevant', false)">
+      ESt nicht relevant
+    </button>
+  </div>
+}

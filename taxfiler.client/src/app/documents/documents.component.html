@@ -1,8 +1,4 @@
 <div class="page-toolbar">
-  <button hx-button variant="outlined" size="small" (click)="switchMonth(-1)" data-id="nav-previous-month">‹ Vorheriger Monat</button>
-  <span class="month-label">{{ yearMonth() }}</span>
-  <button hx-button variant="outlined" size="small" (click)="switchMonth(1)" data-id="nav-next-month">Nächster Monat ›</button>
-
   <span class="spacer"></span>
 
   <button
@@ -13,16 +9,6 @@
     data-id="toggle-view-button">
     {{ isFullView() ? 'Kompaktansicht' : 'Vollansicht' }}
   </button>
-  <button
-    hx-button
-    severity="primary"
-    (click)="parseAll()"
-    [disabled]="isParsingAll()"
-    [loading]="isParsingAll()"
-    data-id="parse-all-button">
-    Parse All
-  </button>
-  <button hx-button variant="outlined" (click)="synchronize()" data-id="nav-sync-button">Sync from Google Drive</button>
 
   <button hx-button severity="primary" type="button" (click)="openAddDialog()" data-id="add-document-button">
     <i class="pi pi-plus" aria-hidden="true"></i>

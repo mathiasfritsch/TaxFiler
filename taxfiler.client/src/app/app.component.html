@@ -1,6 +1,28 @@
 <helix-app-layout
   appTitle="TaxFiler"
   brandIcon="assets/images/tax-filer.png"
-  [menu]="menu"
+  [menu]="menu()"
+  [topbarActions]="topbarActions()"
   (search)="onSearch($event)"
 />
+
+<ng-template #monthSelector>
+  <div class="month-selector">
+    <button hx-button variant="text" size="small" type="button" (click)="shiftMonth(-1)" aria-label="Vorheriger Monat" data-id="nav-previous-month">
+      <i class="pi pi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <input
+      type="month"
+      class="month-selector__input"
+      [value]="yearMonth()"
+      (change)="onMonthInput($event)"
+      aria-label="Monat auswählen"
+      data-id="month-selector-input"
+    />
+    <button hx-button variant="text" size="small" type="button" (click)="shiftMonth(1)" aria-label="Nächster Monat" data-id="nav-next-month">
+      <i class="pi pi-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+</ng-template>
+
+<input type="file" #uploadInput hidden (change)="onFileSelected($event)" />

@@ -5,7 +5,7 @@ import { ColDef, AllCommunityModule, ModuleRegistry, CellClickedEvent } from 'ag
 import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { helixGridTheme } from '@gravionlabs/helix-ag-grid';
 import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
-import { ButtonCellRendererComponent } from '../button-cell-renderer/button-cell-renderer.component';
+import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { KnownBusiness, OPERATION_TYPE_LABELS } from '../model/known-business';
 import { KnownBusinessEditComponent } from '../known-business-edit/known-business-edit.component';
 import { SearchService } from '../search.service';
@@ -49,7 +49,7 @@ export class KnownBusinessesComponent implements OnInit {
     },
     {
       field: 'operations',
-      headerName: 'Aktionen',
+      headerName: 'Regeln',
       flex: 2,
       valueFormatter: (p: any) =>
         Array.isArray(p.value)
@@ -57,28 +57,15 @@ export class KnownBusinessesComponent implements OnInit {
           : ''
     },
     {
-      headerName: 'Bearbeiten',
-      cellRenderer: ButtonCellRendererComponent,
+      headerName: 'Aktionen',
+      cellRenderer: ActionsCellRendererComponent,
       cellRendererParams: {
-        onClickCallback: (data: KnownBusiness) => this.openEditDialog(data),
-        buttonText: 'Edit',
-        enabled: true,
-        dataId: 'button-edit'
+        onEdit: (data: KnownBusiness) => this.openEditDialog(data),
+        onDelete: (data: KnownBusiness, component: ActionsCellRendererComponent) => this.deleteBusiness(data, component),
       },
       editable: false,
-      maxWidth: 120
-    },
-    {
-      headerName: 'Löschen',
-      cellRenderer: ButtonCellRendererComponent,
-      cellRendererParams: {
-        onClickCallback: (data: KnownBusiness, button: any) => this.deleteBusiness(data, button),
-        buttonText: 'Delete',
-        enabled: true,
-        dataId: 'button-delete'
-      },
-      editable: false,
-      maxWidth: 120
+      minWidth: 110,
+      maxWidth: 140
     }
   ];
 
@@ -122,14 +109,14 @@ export class KnownBusinessesComponent implements OnInit {
     });
   }
 
-  deleteBusiness(business: KnownBusiness, button: any): void {
+  deleteBusiness(business: KnownBusiness, component: ActionsCellRendererComponent): void {
     this.http.delete(`/api/knownbusinesses/${business.id}`).subscribe({
       next: () => {
-        button.enabled = true;
+        component.deleteEnabled = true;
         this.loadBusinesses();
       },
       error: () => {
-        button.enabled = true;
+        component.deleteEnabled = true;
       }
     });
   }

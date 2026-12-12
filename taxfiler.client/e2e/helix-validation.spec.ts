@@ -72,12 +72,18 @@ test('Helix shell renders and the transactions grid loads mocked data', async ({
   await expect(grid).toContainText('Müller GmbH & Co. KG');
   await expect(grid).toContainText('Büroausstattung Schmidt');
 
-  // 4. The hx-button toolbar renders.
-  await expect(page.locator('[data-id="auto-assign-button"]')).toBeVisible();
+  // 4. The global month selector is in the topbar.
+  await expect(page.locator('[data-id="month-selector-input"]')).toBeVisible();
   await expect(page.locator('[data-id="nav-previous-month"]')).toBeVisible();
   await expect(page.locator('[data-id="nav-next-month"]')).toBeVisible();
-  await expect(page.locator('[data-id="nav-upload-button"]')).toBeVisible();
-  await expect(page.locator('[data-id="nav-download-report-button"]')).toBeVisible();
+
+  // 5. Global actions live under the navigation in the sidebar.
+  await expect(navRail).toContainText('Aktionen');
+  await expect(navRail).toContainText('Dokumente automatisch zuordnen');
+  await expect(navRail).toContainText('Report herunterladen');
+  await expect(navRail).toContainText('Transaktionen hochladen');
+  await expect(navRail).toContainText('Alle Dokumente parsen');
+  await expect(navRail).toContainText('Google Drive synchronisieren');
 
   // Evidence screenshot.
   await page.screenshot({ path: 'helix-validation.png', fullPage: true });
