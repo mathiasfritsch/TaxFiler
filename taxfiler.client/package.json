@@ -16,7 +16,7 @@
   },
   "private": true,
   "dependencies": {
-    "@ag-grid-community/locale": "^36.2.0",
+    "@ag-grid-community/locale": "^37.0.0",
     "@angular/animations": "^22.2.6",
     "@angular/cdk": "^22.2.2",
     "@angular/common": "^22.2.6",
@@ -31,7 +31,8 @@
     "@gravionlabs/helix-shell": "^22.11.0",
     "@gravionlabs/helix-ui": "^22.11.0",
     "@ngrx/signals": "^22.0.1",
-    "ag-grid-angular": "^36",
+    "ag-grid-angular": "^37.0.0",
+    "ag-grid-community": "^37.0.0",
     "primeicons": "^8.0.2",
     "rxjs": "~7.8.2",
     "tslib": "^2.8.1",
