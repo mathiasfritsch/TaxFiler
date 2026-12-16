@@ -50,28 +50,37 @@
   [defaultColDef]="defaultColDef"
   [quickFilterText]="searchService.searchText()"
   [localeText]="localeText"
-  (cellContextMenu)="onCellContextMenu($event)">
+  [preventDefaultOnContextMenu]="true"
+  (cellContextMenu)="onCellContextMenu($event)"
+  (bodyScroll)="closeContextMenu()">
 </ag-grid-angular>
 
 @if (contextMenu(); as ctx) {
-  <div class="context-menu-backdrop" (click)="closeContextMenu()" (contextmenu)="closeContextMenu()"></div>
   <div
     class="context-menu"
+    data-id="transaction-context-menu"
     [style.left.px]="ctx.x"
     [style.top.px]="ctx.y"
-    (click)="$event.stopPropagation()">
-    <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isSalesTaxRelevant', true)">
-      USt relevant
-    </button>
-    <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isSalesTaxRelevant', false)">
-      USt nicht relevant
-    </button>
+    (click)="$event.stopPropagation()"
+    (contextmenu)="$event.preventDefault(); $event.stopPropagation()">
+    @if (ctx.transaction.isSalesTaxRelevant) {
+      <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isSalesTaxRelevant', false)">
+        USt nicht relevant
+      </button>
+    } @else {
+      <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isSalesTaxRelevant', true)">
+        USt relevant
+      </button>
+    }
     <div class="context-menu-divider"></div>
-    <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isIncomeTaxRelevant', true)">
-      ESt relevant
-    </button>
-    <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isIncomeTaxRelevant', false)">
-      ESt nicht relevant
-    </button>
+    @if (ctx.transaction.isIncomeTaxRelevant) {
+      <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isIncomeTaxRelevant', false)">
+        ESt nicht relevant
+      </button>
+    } @else {
+      <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isIncomeTaxRelevant', true)">
+        ESt relevant
+      </button>
+    }
   </div>
 }
