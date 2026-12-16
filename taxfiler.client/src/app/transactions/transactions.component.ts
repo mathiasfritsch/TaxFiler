@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
-import { ColDef, CellClickedEvent, CellContextMenuEvent } from 'ag-grid-community';
+import { ColDef, CellClickedEvent, CellContextMenuEvent, GetRowIdParams } from 'ag-grid-community';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { combineLatest, Subscription } from 'rxjs';
 
@@ -30,6 +30,12 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   styleUrls: ['./transactions.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'closeContextMenu()',
+    '(document:contextmenu)': 'closeContextMenu()',
+    '(document:keydown.escape)': 'closeContextMenu()',
+    '(window:resize)': 'closeContextMenu()',
+  },
   imports: [
     AgGridAngular,
     HxButton,
@@ -64,6 +70,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
   });
 
   readonly theme = helixGridTheme;
+  readonly getRowId = (params: GetRowIdParams) => String(params.data.id);
   localeText = AG_GRID_LOCALE_DE;
 
   readonly searchService = inject(SearchService);
@@ -361,19 +368,35 @@ export class TransactionsComponent implements OnInit, OnDestroy {
   }
 
   onCellContextMenu(event: CellContextMenuEvent): void {
-    const mouseEvent = event.event;
-    mouseEvent?.preventDefault();
-
+    // AG Grid delivers this event asynchronously, so the browser's own menu is
+    // suppressed via [preventDefaultOnContextMenu] on the grid, not here.
     const transaction = event.data;
     if (!transaction) {
       return;
     }
 
-    this.contextMenu.set({
-      x: mouseEvent instanceof MouseEvent ? mouseEvent.clientX : 0,
-      y: mouseEvent instanceof MouseEvent ? mouseEvent.clientY : 0,
-      transaction,
-    });
+    const mouseEvent = event.event;
+    const { x, y } = this.contextMenuPosition(mouseEvent);
+    this.contextMenu.set({ x, y, transaction });
+  }
+
+  private contextMenuPosition(event: Event | null | undefined): { x: number; y: number } {
+    let x = 0;
+    let y = 0;
+    if (event instanceof MouseEvent) {
+      x = event.clientX;
+      y = event.clientY;
+    } else if (typeof TouchEvent !== 'undefined' && event instanceof TouchEvent && event.touches.length > 0) {
+      x = event.touches[0].clientX;
+      y = event.touches[0].clientY;
+    }
+    // Keep the menu inside the viewport near the right/bottom edge.
+    const menuWidth = 200;
+    const menuHeight = 90;
+    return {
+      x: Math.max(0, Math.min(x, window.innerWidth - menuWidth)),
+      y: Math.max(0, Math.min(y, window.innerHeight - menuHeight)),
+    };
   }
 
   closeContextMenu(): void {
@@ -384,7 +407,8 @@ export class TransactionsComponent implements OnInit, OnDestroy {
     this.closeContextMenu();
     const updated = { ...transaction, [field]: value };
     this.http.post('/api/transactions/updateTransaction', updated).subscribe({
-      next: () => this.getTransactions(this.yearMonth()),
+      // Replace only the changed row; with getRowId the grid updates it in place.
+      next: () => this.transactions.update(rows => rows.map(r => r.id === updated.id ? updated : r)),
       error: () => this.getTransactions(this.yearMonth()),
     });
   }
