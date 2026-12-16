@@ -16,13 +16,13 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203124708_AddCategories";
+    public override string LastMigrationId => "20261215213135_AddDocumentAssignmentDecisions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -118,6 +118,134 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Documents");
+            });
+
+        modelBuilder.Entity("TaxFiler.DB.Model.DocumentAssignmentDecision", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<double>("AmountScore")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("AmountWeight")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("AssignmentThreshold")
+                    .HasColumnType("double precision");
+
+                b.Property<bool>("BonusApplied")
+                    .HasColumnType("boolean");
+
+                b.Property<double>("BonusMultiplier")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("BonusThreshold")
+                    .HasColumnType("double precision");
+
+                b.Property<int>("CandidateCount")
+                    .HasColumnType("integer");
+
+                b.Property<double>("DateScore")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("DateWeight")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTime>("DecidedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("DocumentId")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly?>("DocumentInvoiceDate")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly?>("DocumentInvoiceDateFromFolder")
+                    .HasColumnType("date");
+
+                b.Property<string>("DocumentInvoiceNumber")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<decimal?>("DocumentSkonto")
+                    .HasColumnType("numeric");
+
+                b.Property<decimal?>("DocumentSubTotal")
+                    .HasColumnType("numeric");
+
+                b.Property<decimal?>("DocumentTotal")
+                    .HasColumnType("numeric");
+
+                b.Property<string>("DocumentVendorName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<double>("FinalScore")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("Method")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<double>("ReferenceScore")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("ReferenceWeight")
+                    .HasColumnType("double precision");
+
+                b.Property<Guid>("RunId")
+                    .HasColumnType("uuid");
+
+                b.Property<int?>("RunnerUpDocumentId")
+                    .HasColumnType("integer");
+
+                b.Property<double?>("RunnerUpScore")
+                    .HasColumnType("double precision");
+
+                b.Property<string>("TransactionCounterparty")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTime>("TransactionDateTime")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("TransactionGrossAmount")
+                    .HasColumnType("numeric");
+
+                b.Property<int>("TransactionId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("TransactionReference")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("TransactionSenderReceiver")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<double>("VendorScore")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("VendorWeight")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("WeightedScore")
+                    .HasColumnType("double precision");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DocumentId");
+
+                b.HasIndex("RunId");
+
+                b.HasIndex("TransactionId");
+
+                b.ToTable("DocumentAssignmentDecisions");
             });
 
         modelBuilder.Entity("TaxFiler.DB.Model.KnownBusiness", b =>
@@ -283,6 +411,25 @@ partial class TaxFilerContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("TransactionDocuments");
+            });
+
+        modelBuilder.Entity("TaxFiler.DB.Model.DocumentAssignmentDecision", b =>
+            {
+                b.HasOne("TaxFiler.DB.Model.Document", "Document")
+                    .WithMany()
+                    .HasForeignKey("DocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("TaxFiler.DB.Model.Transaction", "Transaction")
+                    .WithMany()
+                    .HasForeignKey("TransactionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Document");
+
+                b.Navigation("Transaction");
             });
 
         modelBuilder.Entity("TaxFiler.DB.Model.KnownBusinessOperation", b =>

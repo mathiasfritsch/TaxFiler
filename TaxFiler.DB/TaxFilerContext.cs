@@ -38,6 +38,8 @@ namespace TaxFiler.DB
 
         public DbSet<Category> Categories { get; set; }
 
+        public DbSet<DocumentAssignmentDecision> DocumentAssignmentDecisions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -82,6 +84,21 @@ namespace TaxFiler.DB
                 // document-side index is added explicitly for the "find transactions
                 // for a document" direction of the many-to-many relationship.
                 entity.HasIndex(td => td.DocumentId);
+            });
+
+            modelBuilder.Entity<DocumentAssignmentDecision>(entity =>
+            {
+                entity.HasOne(d => d.Transaction)
+                    .WithMany()
+                    .HasForeignKey(d => d.TransactionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.Document)
+                    .WithMany()
+                    .HasForeignKey(d => d.DocumentId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(d => d.RunId);
             });
         }
     }

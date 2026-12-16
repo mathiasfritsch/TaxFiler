@@ -49,6 +49,16 @@ public class MatchScoreBreakdown
     public double ReferenceScore { get; set; }
     
     /// <summary>
+    /// Weighted composite score before the bonus multiplier is applied.
+    /// </summary>
+    public double WeightedScore { get; set; }
+
+    /// <summary>
+    /// True when at least one criterion exceeded the bonus threshold.
+    /// </summary>
+    public bool BonusApplied { get; set; }
+
+    /// <summary>
     /// Final composite score after applying weights and bonuses (0.0 to 1.0).
     /// </summary>
     public double CompositeScore { get; set; }

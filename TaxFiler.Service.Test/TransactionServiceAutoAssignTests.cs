@@ -1000,6 +1000,172 @@ public class TransactionServiceAutoAssignTests
         return link?.DocumentId;
     }
 
+    /// <summary>
+    /// Test: Every automatic assignment persists how the decision was reached.
+    /// </summary>
+    [Test]
+    public async Task AutoAssignDocumentsAsync_PersistsAssignmentDecisionWithScores()
+    {
+        // Arrange
+        var yearMonth = new DateOnly(2024, 3, 1);
+        var account = new Account { Id = 1, Name = "Test Account" };
+        await _context.Accounts.AddAsync(account);
+
+        var winner = new Document("Winner", "doc-001", false, 19m, 15.97m, 100.00m, 84.03m,
+            new DateOnly(2024, 3, 14), "INV-001", true, null, "Vendor A");
+        var runnerUp = new Document("Runner-up", "doc-002", false, null, null, 95.00m, null,
+            new DateOnly(2024, 3, 1), "INV-999", true, null, "Vendor A");
+        await _context.Documents.AddRangeAsync(winner, runnerUp);
+
+        var transaction = new Transaction
+        {
+            Id = 1,
+            GrossAmount = 100.00m,
+            TransactionDateTime = new DateTime(2024, 3, 15, 0, 0, 0, DateTimeKind.Utc),
+            Counterparty = "DE123",
+            TransactionReference = "INV-001",
+            TransactionNote = "Payment",
+            SenderReceiver = "Vendor A",
+            Account = account,
+        };
+        await _context.Transactions.AddAsync(transaction);
+        await _context.SaveChangesAsync();
+
+        var matchesByTransaction = new Dictionary<int, IEnumerable<DocumentMatch>>
+        {
+            {
+                1, new[]
+                {
+                    new DocumentMatch
+                    {
+                        Document = new Model.Dto.DocumentDto
+                        {
+                            Id = winner.Id, Name = winner.Name, ExternalRef = winner.ExternalRef,
+                            Total = winner.Total, SubTotal = winner.SubTotal, InvoiceDate = winner.InvoiceDate,
+                            InvoiceNumber = winner.InvoiceNumber, VendorName = winner.VendorName
+                        },
+                        MatchScore = 0.95,
+                        ScoreBreakdown = new MatchScoreBreakdown
+                        {
+                            AmountScore = 1.0, DateScore = 0.9, VendorScore = 0.8, ReferenceScore = 1.0,
+                            WeightedScore = 0.86, BonusApplied = true, CompositeScore = 0.95
+                        }
+                    },
+                    new DocumentMatch
+                    {
+                        Document = new Model.Dto.DocumentDto
+                        {
+                            Id = runnerUp.Id, Name = runnerUp.Name, ExternalRef = runnerUp.ExternalRef
+                        },
+                        MatchScore = 0.6,
+                        ScoreBreakdown = new MatchScoreBreakdown()
+                    }
+                }
+            }
+        };
+
+        _mockMatchingService.BatchDocumentMatchesAsync(Arg.Any<IEnumerable<Transaction>>(), Arg.Any<CancellationToken>())
+            .Returns(matchesByTransaction);
+
+        // Act
+        var result = await _service.AutoAssignDocumentsAsync(yearMonth);
+
+        // Assert
+        Assert.That(result.AssignedCount, Is.EqualTo(1));
+
+        var decision = await _context.DocumentAssignmentDecisions.SingleAsync();
+        var config = new MatchingConfiguration();
+        Assert.Multiple(() =>
+        {
+            Assert.That(decision.TransactionId, Is.EqualTo(1));
+            Assert.That(decision.DocumentId, Is.EqualTo(winner.Id));
+            Assert.That(decision.RunId, Is.Not.EqualTo(Guid.Empty));
+            Assert.That(decision.Method, Is.EqualTo(TransactionService.AutoAssignMethod));
+
+            Assert.That(decision.FinalScore, Is.EqualTo(0.95));
+            Assert.That(decision.WeightedScore, Is.EqualTo(0.86));
+            Assert.That(decision.BonusApplied, Is.True);
+            Assert.That(decision.AmountScore, Is.EqualTo(1.0));
+            Assert.That(decision.DateScore, Is.EqualTo(0.9));
+            Assert.That(decision.VendorScore, Is.EqualTo(0.8));
+            Assert.That(decision.ReferenceScore, Is.EqualTo(1.0));
+
+            Assert.That(decision.AmountWeight, Is.EqualTo(config.AmountWeight));
+            Assert.That(decision.DateWeight, Is.EqualTo(config.DateWeight));
+            Assert.That(decision.VendorWeight, Is.EqualTo(config.VendorWeight));
+            Assert.That(decision.ReferenceWeight, Is.EqualTo(config.ReferenceWeight));
+            Assert.That(decision.AssignmentThreshold, Is.EqualTo(TransactionService.AutoAssignThreshold));
+
+            Assert.That(decision.CandidateCount, Is.EqualTo(2));
+            Assert.That(decision.RunnerUpDocumentId, Is.EqualTo(runnerUp.Id));
+            Assert.That(decision.RunnerUpScore, Is.EqualTo(0.6));
+
+            Assert.That(decision.TransactionGrossAmount, Is.EqualTo(100.00m));
+            Assert.That(decision.TransactionSenderReceiver, Is.EqualTo("Vendor A"));
+            Assert.That(decision.TransactionReference, Is.EqualTo("INV-001"));
+            Assert.That(decision.DocumentTotal, Is.EqualTo(100.00m));
+            Assert.That(decision.DocumentSubTotal, Is.EqualTo(84.03m));
+            Assert.That(decision.DocumentInvoiceDate, Is.EqualTo(new DateOnly(2024, 3, 14)));
+            Assert.That(decision.DocumentVendorName, Is.EqualTo("Vendor A"));
+            Assert.That(decision.DocumentInvoiceNumber, Is.EqualTo("INV-001"));
+        });
+
+        var link = await _context.TransactionDocuments.SingleAsync(td => td.TransactionId == 1);
+        Assert.That(link.AssignedBy, Is.EqualTo(TransactionService.AutoAssignMethod));
+    }
+
+    /// <summary>
+    /// Test: Skipped transactions (best score below threshold) produce no decision record.
+    /// </summary>
+    [Test]
+    public async Task AutoAssignDocumentsAsync_BelowThreshold_PersistsNoDecision()
+    {
+        // Arrange
+        var yearMonth = new DateOnly(2024, 3, 1);
+        var account = new Account { Id = 1, Name = "Test Account" };
+        await _context.Accounts.AddAsync(account);
+
+        var document = new Document("Doc", "doc-001", false, null, null, 50.00m, null,
+            new DateOnly(2024, 3, 1), "INV-001", true, null, "Other");
+        await _context.Documents.AddAsync(document);
+        await _context.Transactions.AddAsync(new Transaction
+        {
+            Id = 1,
+            GrossAmount = 100.00m,
+            TransactionDateTime = new DateTime(2024, 3, 15),
+            Counterparty = "X",
+            TransactionReference = "",
+            TransactionNote = "Payment",
+            SenderReceiver = "Vendor A",
+            Account = account,
+        });
+        await _context.SaveChangesAsync();
+
+        _mockMatchingService.BatchDocumentMatchesAsync(Arg.Any<IEnumerable<Transaction>>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<int, IEnumerable<DocumentMatch>>
+            {
+                {
+                    1, new[]
+                    {
+                        new DocumentMatch
+                        {
+                            Document = new Model.Dto.DocumentDto
+                                { Id = document.Id, Name = document.Name, ExternalRef = document.ExternalRef },
+                            MatchScore = 0.4,
+                            ScoreBreakdown = new MatchScoreBreakdown()
+                        }
+                    }
+                }
+            });
+
+        // Act
+        var result = await _service.AutoAssignDocumentsAsync(yearMonth);
+
+        // Assert
+        Assert.That(result.AssignedCount, Is.EqualTo(0));
+        Assert.That(await _context.DocumentAssignmentDecisions.CountAsync(), Is.EqualTo(0));
+    }
+
     private async Task LinkDocumentAsync(int transactionId, int documentId)
     {
         await _context.TransactionDocuments.AddAsync(new TransactionDocument

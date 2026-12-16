@@ -11,8 +11,24 @@ using modelDto = TaxFiler.Model.Dto;
 
 namespace TaxFiler.Service;
 
-public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchingService documentMatchingService) : ITransactionService
+public class TransactionService(
+    TaxFilerContext taxFilerContext,
+    IDocumentMatchingService documentMatchingService,
+    MatchingConfiguration? matchingConfiguration = null) : ITransactionService
 {
+    /// <summary>
+    /// Minimum match score a candidate needs to be assigned automatically.
+    /// </summary>
+    public const double AutoAssignThreshold = 0.5;
+
+    /// <summary>
+    /// Value written to <see cref="TransactionDocument.AssignedBy"/> and
+    /// <see cref="DocumentAssignmentDecision.Method"/> for automatic assignments.
+    /// </summary>
+    public const string AutoAssignMethod = "AutoAssign";
+
+    private readonly MatchingConfiguration _matchingConfiguration = matchingConfiguration ?? new MatchingConfiguration();
+
     public IEnumerable<TransactionDto> ParseTransactions(TextReader reader)
     {
         var options = new CsvReaderOptions
@@ -438,7 +454,8 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
         var matchesByTransaction = await documentMatchingService
             .BatchDocumentMatchesAsync(unmatchedTransactions, cancellationToken);
         
-        // 3. Process each transaction and assign best match if score >= 0.5
+        // 3. Process each transaction and assign best match if score >= threshold
+        var runId = Guid.NewGuid();
         int assignedCount = 0;
         int skippedCount = 0;
         var errors = new List<string>();
@@ -452,19 +469,26 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
             {
                 if (matchesByTransaction.TryGetValue(transaction.Id, out var matches))
                 {
-                    var bestMatch = matches.FirstOrDefault();
+                    var candidates = matches.ToList();
+                    var bestMatch = candidates.FirstOrDefault();
                     
-                    if (bestMatch != null && bestMatch.MatchScore >= 0.5)
+                    if (bestMatch != null && bestMatch.MatchScore >= AutoAssignThreshold)
                     {
                         var document = bestMatch.Document;
+                        var assignedAt = DateTime.UtcNow;
                         var association = new TransactionDocument
                         {
                             TransactionId = transaction.Id,
                             DocumentId = document.Id,
                             Sequence = 1,
-                            AssignedAt = DateTime.UtcNow
+                            AssignedAt = assignedAt,
+                            AssignedBy = AutoAssignMethod
                         };
                         taxFilerContext.TransactionDocuments.Add(association);
+
+                        // Persist how the decision was reached (scores, config, competition).
+                        taxFilerContext.DocumentAssignmentDecisions.Add(
+                            CreateAssignmentDecision(runId, assignedAt, transaction, bestMatch, candidates));
 
                         // Copy tax data from document to transaction (same logic as AddDocumentToTransactionAsync)
                         ApplyDocumentTaxData(transaction, document.SubTotal, document.TaxAmount, document.TaxRate, document.Skonto);
@@ -504,6 +528,68 @@ public class TransactionService(TaxFilerContext taxFilerContext, IDocumentMatchi
             Errors = errors
         };
     }
+
+    /// <summary>
+    /// Builds the audit record explaining why <paramref name="bestMatch"/> was
+    /// assigned to <paramref name="transaction"/>.
+    /// </summary>
+    private DocumentAssignmentDecision CreateAssignmentDecision(
+        Guid runId,
+        DateTime decidedAt,
+        Transaction transaction,
+        DocumentMatch bestMatch,
+        IReadOnlyList<DocumentMatch> candidates)
+    {
+        var breakdown = bestMatch.ScoreBreakdown ?? new MatchScoreBreakdown();
+        var document = bestMatch.Document;
+        var runnerUp = candidates.Count > 1 ? candidates[1] : null;
+
+        return new DocumentAssignmentDecision
+        {
+            TransactionId = transaction.Id,
+            DocumentId = document.Id,
+            RunId = runId,
+            DecidedAt = decidedAt,
+            Method = AutoAssignMethod,
+
+            FinalScore = bestMatch.MatchScore,
+            WeightedScore = breakdown.WeightedScore,
+            BonusApplied = breakdown.BonusApplied,
+            AmountScore = breakdown.AmountScore,
+            DateScore = breakdown.DateScore,
+            VendorScore = breakdown.VendorScore,
+            ReferenceScore = breakdown.ReferenceScore,
+
+            AmountWeight = _matchingConfiguration.AmountWeight,
+            DateWeight = _matchingConfiguration.DateWeight,
+            VendorWeight = _matchingConfiguration.VendorWeight,
+            ReferenceWeight = _matchingConfiguration.ReferenceWeight,
+            BonusThreshold = _matchingConfiguration.BonusThreshold,
+            BonusMultiplier = _matchingConfiguration.BonusMultiplier,
+            AssignmentThreshold = AutoAssignThreshold,
+
+            CandidateCount = candidates.Count,
+            RunnerUpDocumentId = runnerUp?.Document.Id,
+            RunnerUpScore = runnerUp?.MatchScore,
+
+            TransactionGrossAmount = transaction.GrossAmount,
+            TransactionDateTime = transaction.TransactionDateTime,
+            TransactionCounterparty = Truncate(transaction.Counterparty, 200),
+            TransactionSenderReceiver = Truncate(transaction.SenderReceiver, 200),
+            TransactionReference = Truncate(transaction.TransactionReference, 200),
+
+            DocumentTotal = document.Total,
+            DocumentSubTotal = document.SubTotal,
+            DocumentSkonto = document.Skonto,
+            DocumentInvoiceDate = document.InvoiceDate,
+            DocumentInvoiceDateFromFolder = document.InvoiceDateFromFolder,
+            DocumentVendorName = Truncate(document.VendorName, 200),
+            DocumentInvoiceNumber = Truncate(document.InvoiceNumber, 100)
+        };
+    }
+
+    private static string? Truncate(string? value, int maxLength)
+        => value is { Length: > 0 } && value.Length > maxLength ? value[..maxLength] : value;
 
     /// <summary>
     /// Returns the first (primary) document linked to the transaction, or null.

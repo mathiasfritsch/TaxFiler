@@ -196,6 +196,8 @@ public class DocumentMatchingService : IDocumentMatchingService
                 DateScore = dateScore,
                 VendorScore = vendorScore,
                 ReferenceScore = referenceScore,
+                WeightedScore = compositeScore,
+                BonusApplied = HasBonusScore(amountScore, dateScore, vendorScore, referenceScore),
                 CompositeScore = finalScore
             }
         };
@@ -228,17 +230,22 @@ public class DocumentMatchingService : IDocumentMatchingService
     /// <returns>Final score with bonus applied if applicable</returns>
     private double ApplyBonusMultiplier(double compositeScore, double amountScore, double dateScore, double vendorScore, double referenceScore)
     {
-        // Check if any individual criterion exceeds the bonus threshold
-        var hasHighScore = amountScore >= _config.BonusThreshold ||
-                          dateScore >= _config.BonusThreshold ||
-                          vendorScore >= _config.BonusThreshold ||
-                          referenceScore >= _config.BonusThreshold;
-
-        if (hasHighScore)
+        if (HasBonusScore(amountScore, dateScore, vendorScore, referenceScore))
         {
             return compositeScore * _config.BonusMultiplier;
         }
 
         return compositeScore;
+    }
+
+    /// <summary>
+    /// Returns true when any individual criterion meets the bonus threshold.
+    /// </summary>
+    private bool HasBonusScore(double amountScore, double dateScore, double vendorScore, double referenceScore)
+    {
+        return amountScore >= _config.BonusThreshold ||
+               dateScore >= _config.BonusThreshold ||
+               vendorScore >= _config.BonusThreshold ||
+               referenceScore >= _config.BonusThreshold;
     }
 }

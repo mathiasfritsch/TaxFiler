@@ -173,6 +173,14 @@ public class DocumentMatchingServiceIntegrationTests
         Assert.That(bestMatch.Document.Id, Is.EqualTo(documentWithSkonto.Id), "Should match the Skonto document");
         Assert.That(bestMatch.MatchScore, Is.GreaterThan(0.8), "Should have high confidence match for Skonto-adjusted amount");
         Assert.That(bestMatch.ScoreBreakdown.AmountScore, Is.EqualTo(1.0), "Amount score should be perfect for exact Skonto match");
+
+        // Breakdown exposes the pre-bonus weighted score and whether the bonus was applied
+        var breakdown = bestMatch.ScoreBreakdown;
+        var expectedWeighted = breakdown.AmountScore * 0.40 + breakdown.DateScore * 0.25 +
+                               breakdown.VendorScore * 0.25 + breakdown.ReferenceScore * 0.10;
+        Assert.That(breakdown.WeightedScore, Is.EqualTo(expectedWeighted).Within(1e-9));
+        Assert.That(breakdown.BonusApplied, Is.True, "Perfect amount score should trigger the bonus");
+        Assert.That(breakdown.CompositeScore, Is.EqualTo(Math.Min(1.0, expectedWeighted * 1.1)).Within(1e-9));
     }
 
     [Test]
