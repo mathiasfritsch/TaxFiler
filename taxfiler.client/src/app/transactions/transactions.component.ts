@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
-import { ColDef, CellClickedEvent, CellContextMenuEvent } from 'ag-grid-community';
+import { ColDef, CellClickedEvent, CellContextMenuEvent, GetRowIdParams } from 'ag-grid-community';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { combineLatest, Subscription } from 'rxjs';
 
@@ -70,6 +70,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
   });
 
   readonly theme = helixGridTheme;
+  readonly getRowId = (params: GetRowIdParams) => String(params.data.id);
   localeText = AG_GRID_LOCALE_DE;
 
   readonly searchService = inject(SearchService);
@@ -406,7 +407,8 @@ export class TransactionsComponent implements OnInit, OnDestroy {
     this.closeContextMenu();
     const updated = { ...transaction, [field]: value };
     this.http.post('/api/transactions/updateTransaction', updated).subscribe({
-      next: () => this.getTransactions(this.yearMonth()),
+      // Replace only the changed row; with getRowId the grid updates it in place.
+      next: () => this.transactions.update(rows => rows.map(r => r.id === updated.id ? updated : r)),
       error: () => this.getTransactions(this.yearMonth()),
     });
   }
