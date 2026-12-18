@@ -1,0 +1,153 @@
+name: Deploy to Staging
+
+env:
+  DOTNET_VERSION: '11.0'
+
+on:
+  push:
+    branches: [ "staging" ]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to deploy to staging'
+        required: true
+        default: 'staging'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    name: Run Tests
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4.2.0
+        with:
+          node-version: '22'
+
+      - name: Set up .NET Core
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Set up dependency caching for faster builds
+        uses: actions/cache@v3
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Install npm dependencies
+        run: npm install
+        working-directory: ./taxfiler.client
+
+      - name: Build with dotnet
+        run: dotnet build --configuration Release
+
+      - name: Build Angular app
+        run: npm run build
+        working-directory: ./taxfiler.client
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: ./taxfiler.client
+
+      - name: Run .NET tests
+        run: dotnet test --no-build --configuration Release
+
+      - name: Run Playwright tests
+        run: npm run test:e2e
+        working-directory: ./taxfiler.client
+
+      - name: Upload Playwright Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: taxfiler.client/playwright-report/
+          retention-days: 30
+
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v4.2.0
+
+      - run: npm install --registry=https://registry.npmjs.org/
+        working-directory: ./taxfiler.client
+
+      - name: Set up .NET Core
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Set up dependency caching for faster builds
+        uses: actions/cache@v3
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Build with dotnet
+        run: dotnet build --configuration Release
+
+      - name: dotnet publish
+        run: dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+
+      - name: copy spa files to wwwroot
+        run: cp -r taxfiler.client/dist/taxfiler.client/browser/* ${{env.DOTNET_ROOT}}/myapp/wwwroot/
+
+      - name: Upload artifact for deployment job
+        uses: actions/upload-artifact@v4
+        with:
+          name: .net-app-staging
+          path: ${{env.DOTNET_ROOT}}/myapp
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    # The Azure identity trusts this environment (subject environment:Staging),
+    # so a manual run from any branch can sign in.
+    environment:
+      name: Staging
+      url: https://taxfiler-staging.azurewebsites.net
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: .net-app-staging
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_F79B82B2BDD44966A925BB5E9CD27472 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_A8D7393D741A4993BBF6CD69147AEB6D }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_CF2560DA9B0A456CA0FE382A922E60B0 }}
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'taxfiler-staging'
+          package: .
