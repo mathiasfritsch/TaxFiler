@@ -1,0 +1,53 @@
+<div class="dialog-content">
+  <h2>Zuordnungsdetails</h2>
+
+  <h3>Transaktion</h3>
+  <table>
+    <tr><th>Datum</th><td>{{ transaction.transactionDateTime }}</td></tr>
+    <tr><th>Brutto</th><td>{{ transaction.grossAmount | number:'1.2-2':'de' }}</td></tr>
+    <tr><th>Sender/Empfänger</th><td>{{ transaction.senderReceiver }}</td></tr>
+    <tr><th>Kommentar</th><td>{{ transaction.transactionNote }}</td></tr>
+    <tr><th>Dokumente</th><td>{{ (transaction.documentNames ?? []).join(', ') }}</td></tr>
+  </table>
+
+  @if (loading()) {
+    <p>Lade…</p>
+  } @else if (failed()) {
+    <p>Fehler beim Laden der Zuordnungsdaten.</p>
+  } @else if (decisions().length === 0) {
+    <p>Keine automatische Zuordnung für diese Transaktion gespeichert.</p>
+  }
+
+  @for (d of decisions(); track d.id) {
+    <div class="decision">
+      <h3>{{ d.documentName }} – {{ d.method }} ({{ d.decidedAt | date:'dd.MM.yyyy HH:mm' }})</h3>
+      <table>
+        <tr><th>Kriterium</th><th>Score</th><th>Gewicht</th></tr>
+        <tr><td>Betrag</td><td>{{ d.amountScore | percent:'1.0-1' }}</td><td>{{ d.amountWeight }}</td></tr>
+        <tr><td>Datum</td><td>{{ d.dateScore | percent:'1.0-1' }}</td><td>{{ d.dateWeight }}</td></tr>
+        <tr><td>Anbieter</td><td>{{ d.vendorScore | percent:'1.0-1' }}</td><td>{{ d.vendorWeight }}</td></tr>
+        <tr><td>Referenz</td><td>{{ d.referenceScore | percent:'1.0-1' }}</td><td>{{ d.referenceWeight }}</td></tr>
+        <tr><td>Gewichteter Score</td><td colspan="2">{{ d.weightedScore | percent:'1.0-1' }}</td></tr>
+        <tr><td>Bonus ({{ d.bonusMultiplier }}× ab {{ d.bonusThreshold }})</td><td colspan="2">{{ d.bonusApplied ? 'angewendet' : 'nicht angewendet' }}</td></tr>
+        <tr><td>Endscore (Schwelle {{ d.assignmentThreshold | percent:'1.0-1' }})</td><td colspan="2"><strong>{{ d.finalScore | percent:'1.0-1' }}</strong></td></tr>
+        <tr><td>Kandidaten</td><td colspan="2">{{ d.candidateCount }}</td></tr>
+        @if (d.runnerUpDocumentId) {
+          <tr><td>Zweitbester (Dokument {{ d.runnerUpDocumentId }})</td><td colspan="2">{{ d.runnerUpScore | percent:'1.0-1' }}</td></tr>
+        }
+      </table>
+
+      <h3>Verglichene Werte</h3>
+      <table>
+        <tr><th></th><th>Transaktion</th><th>Dokument</th></tr>
+        <tr><td>Betrag</td><td>{{ d.transactionGrossAmount | number:'1.2-2':'de' }}</td><td>{{ d.documentTotal | number:'1.2-2':'de' }} (netto {{ d.documentSubTotal | number:'1.2-2':'de' }}, Skonto {{ d.documentSkonto | number:'1.2-2':'de' }})</td></tr>
+        <tr><td>Datum</td><td>{{ d.transactionDateTime | date:'dd.MM.yyyy' }}</td><td>{{ d.documentInvoiceDate }} (Ordner: {{ d.documentInvoiceDateFromFolder }})</td></tr>
+        <tr><td>Anbieter</td><td>{{ d.transactionSenderReceiver || d.transactionCounterparty }}</td><td>{{ d.documentVendorName }}</td></tr>
+        <tr><td>Referenz</td><td>{{ d.transactionReference }}</td><td>{{ d.documentInvoiceNumber }}</td></tr>
+      </table>
+    </div>
+  }
+
+  <div class="dialog-actions">
+    <button hx-button severity="primary" type="button" (click)="onClose()">Schließen</button>
+  </div>
+</div>

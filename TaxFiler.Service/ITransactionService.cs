@@ -46,4 +46,11 @@ public interface ITransactionService
     Task<IEnumerable<dtoModel.TransactionDocumentDto>> GetTransactionDocumentsAsync(
         int transactionId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns the recorded automatic assignment decisions for a transaction, newest first.
+    /// </summary>
+    Task<IEnumerable<dtoModel.DocumentAssignmentDecisionDto>> GetAssignmentDecisionsAsync(
+        int transactionId,
+        CancellationToken cancellationToken = default);
 }

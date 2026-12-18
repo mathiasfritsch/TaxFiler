@@ -18,6 +18,7 @@ import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
 import { ActionsCellRendererComponent } from '../actions-cell-renderer/actions-cell-renderer.component';
 import { TransactionEditComponent } from '../transaction-edit/transaction-edit.component';
 import { TransactionAddComponent } from '../transaction-add/transaction-add.component';
+import { AssignmentDetailsDialogComponent } from '../assignment-details-dialog/assignment-details-dialog.component';
 import { Transaction } from '../model/transaction';
 import { SearchService } from '../search.service';
 import { GlobalActionsService } from '../global-actions.service';
@@ -392,7 +393,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
     }
     // Keep the menu inside the viewport near the right/bottom edge.
     const menuWidth = 200;
-    const menuHeight = 90;
+    const menuHeight = 130;
     return {
       x: Math.max(0, Math.min(x, window.innerWidth - menuWidth)),
       y: Math.max(0, Math.min(y, window.innerHeight - menuHeight)),
@@ -401,6 +402,11 @@ export class TransactionsComponent implements OnInit, OnDestroy {
 
   closeContextMenu(): void {
     this.contextMenu.set(null);
+  }
+
+  openAssignmentDetails(transaction: any): void {
+    this.closeContextMenu();
+    this.dialog.open(AssignmentDetailsDialogComponent, { width: '60vw', data: transaction });
   }
 
   setTaxRelevance(transaction: any, field: 'isSalesTaxRelevant' | 'isIncomeTaxRelevant', value: boolean): void {
