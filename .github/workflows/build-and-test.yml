@@ -1,0 +1,106 @@
+name: Build and Test
+
+# Reusable workflow shared by the production and staging deploy workflows.
+# Builds the app once from one checkout, runs the .NET and Playwright tests,
+# then publishes TaxFiler.Server (the Angular build is copied into wwwroot by
+# the taxfiler.client.esproj reference) and uploads it as an artifact for the
+# caller's deploy job.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref to check out (empty = the ref that triggered the run)'
+        required: false
+        type: string
+        default: ''
+      artifact-name:
+        description: 'Name of the uploaded deployment artifact'
+        required: true
+        type: string
+
+env:
+  DOTNET_VERSION: '11.0'
+  NODE_VERSION: '22'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    name: Build and Test
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: taxfiler.client/package-lock.json
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Install npm dependencies
+        run: npm ci
+        working-directory: ./taxfiler.client
+
+      - name: Build Angular app
+        run: npm run build
+        working-directory: ./taxfiler.client
+
+      - name: Build .NET solution
+        run: dotnet build --configuration Release
+
+      - name: Run .NET tests
+        run: dotnet test --no-build --configuration Release
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: ./taxfiler.client
+
+      # No server needed - uses mock content in CI
+      - name: Run Playwright tests
+        run: npm run test:e2e
+        working-directory: ./taxfiler.client
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: taxfiler.client/playwright-report/
+          retention-days: 30
+
+      # Publishes only the web host. The Angular build from above lands in
+      # wwwroot via the esproj's BuildOutputFolder (dist/taxfiler.client/browser).
+      - name: Publish TaxFiler.Server
+        run: >
+          dotnet publish TaxFiler.Server/TaxFiler.Server.csproj
+          --configuration Release
+          --runtime linux-x64
+          --self-contained false
+          --output ${{ runner.temp }}/app
+
+      - name: Check the SPA is in wwwroot
+        run: test -f ${{ runner.temp }}/app/wwwroot/index.html
+
+      - name: Upload artifact for deployment job
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ runner.temp }}/app

@@ -1,10 +1,5 @@
 name: NG Web App
 
-env:
-  AZURE_WEBAPP_NAME: taxfiler    # set this to the name of your Azure Web App
-  AZURE_WEBAPP_PACKAGE_PATH: '.'      # set this to the path to your web app project, defaults to the repository root
-  DOTNET_VERSION: '11.0'                 # set this to the .NET Core version to use
-
 on:
   push:
     branches: [ "main" ]
@@ -19,115 +14,11 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    name: Run Tests
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.branch }}
-          
-      - name: Setup Node.js environment
-        uses: actions/setup-node@v4.2.0
-        with:
-          node-version: '22'
-          
-      - name: Set up .NET Core
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Set up dependency caching for faster builds
-        uses: actions/cache@v3
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-
-      # Install dependencies
-      - name: Install npm dependencies
-        run: npm install
-        working-directory: ./taxfiler.client
-
-      # Build .NET backend
-      - name: Build with dotnet
-        run: dotnet build --configuration Release
-
-      # Build Angular frontend
-      - name: Build Angular app
-        run: npm run build
-        working-directory: ./taxfiler.client
-
-      # Install Playwright browsers
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-        working-directory: ./taxfiler.client
-
-      # Run .NET unit tests
-      - name: Run .NET tests
-        run: dotnet test --no-build --configuration Release
-
-      # Run Playwright e2e tests (no server needed - uses mock content in CI)
-      - name: Run Playwright tests
-        run: npm run test:e2e
-        working-directory: ./taxfiler.client
-
-      # Upload Playwright report
-      - name: Upload Playwright Report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: playwright-report
-          path: taxfiler.client/playwright-report/
-          retention-days: 30
-
   build:
-    runs-on: ubuntu-latest
-    needs: test
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.branch }}
-          
-      - name: Setup Node.js environment
-        uses: actions/setup-node@v4.2.0
-        
-      - run: npm install --registry=https://registry.npmjs.org/
-        working-directory: ./taxfiler.client
-        
-      - name: Set up .NET Core
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-
-      - name: Set up dependency caching for faster builds
-        uses: actions/cache@v3
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-
-      - name: Setup Node.js environment
-        uses: actions/setup-node@v4.2.0
-
-      - name: Build with dotnet
-        run: dotnet build --configuration Release
-
-      - name: dotnet publish
-        run: dotnet publish  -c Release -o ${{env.DOTNET_ROOT}}/myapp
-
-      - name: copy spa files to wwwroot
-        run: cp -r taxfiler.client/dist/taxfiler.client/browser/* ${{env.DOTNET_ROOT}}/myapp/wwwroot/
-
-      - name: Upload artifact for deployment job
-        uses: actions/upload-artifact@v4
-        with:
-          name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
+    uses: ./.github/workflows/build-and-test.yml
+    with:
+      ref: ${{ github.event.inputs.branch }}
+      artifact-name: .net-app
 
   deploy:
     runs-on: ubuntu-latest
@@ -154,5 +45,4 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'TaxFiler'
-          slot-name: 'Production'
           package: .
