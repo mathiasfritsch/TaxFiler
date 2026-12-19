@@ -65,6 +65,12 @@ public class TransactionsController(ITransactionService transactionService) : Co
         return await transactionService.GetTransactionAsync(id);
     }
 
+    [HttpGet("GetAssignmentDecisions/{id:int}")]
+    public async Task<IEnumerable<DocumentAssignmentDecisionDto>> GetAssignmentDecisions(int id, CancellationToken cancellationToken)
+    {
+        return await transactionService.GetAssignmentDecisionsAsync(id, cancellationToken);
+    }
+
     [HttpPost("AddTransaction")]
     public async Task<TransactionDto> AddTransaction(AddTransactionDto addTransactionDto)
     {

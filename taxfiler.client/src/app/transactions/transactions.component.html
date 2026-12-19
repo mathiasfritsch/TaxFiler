@@ -64,6 +64,10 @@
     [style.top.px]="ctx.y"
     (click)="$event.stopPropagation()"
     (contextmenu)="$event.preventDefault(); $event.stopPropagation()">
+    <button class="context-menu-item" type="button" data-id="assignment-details-menu-item" (click)="openAssignmentDetails(ctx.transaction)">
+      Zuordnungsdetails
+    </button>
+    <div class="context-menu-divider"></div>
     @if (ctx.transaction.isSalesTaxRelevant) {
       <button class="context-menu-item" type="button" (click)="setTaxRelevance(ctx.transaction, 'isSalesTaxRelevant', false)">
         USt nicht relevant

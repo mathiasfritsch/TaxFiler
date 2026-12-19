@@ -439,6 +439,55 @@ public class TransactionService(
         return links.Select(td => td.ToDto()).ToList();
     }
 
+    public async Task<IEnumerable<modelDto.DocumentAssignmentDecisionDto>> GetAssignmentDecisionsAsync(
+        int transactionId,
+        CancellationToken cancellationToken = default)
+    {
+        return await taxFilerContext.DocumentAssignmentDecisions
+            .AsNoTracking()
+            .Where(d => d.TransactionId == transactionId)
+            .OrderByDescending(d => d.DecidedAt)
+            .Select(d => new modelDto.DocumentAssignmentDecisionDto
+            {
+                Id = d.Id,
+                TransactionId = d.TransactionId,
+                DocumentId = d.DocumentId,
+                DocumentName = d.Document.Name,
+                DecidedAt = d.DecidedAt,
+                Method = d.Method,
+                FinalScore = d.FinalScore,
+                WeightedScore = d.WeightedScore,
+                BonusApplied = d.BonusApplied,
+                AmountScore = d.AmountScore,
+                DateScore = d.DateScore,
+                VendorScore = d.VendorScore,
+                ReferenceScore = d.ReferenceScore,
+                AmountWeight = d.AmountWeight,
+                DateWeight = d.DateWeight,
+                VendorWeight = d.VendorWeight,
+                ReferenceWeight = d.ReferenceWeight,
+                BonusThreshold = d.BonusThreshold,
+                BonusMultiplier = d.BonusMultiplier,
+                AssignmentThreshold = d.AssignmentThreshold,
+                CandidateCount = d.CandidateCount,
+                RunnerUpDocumentId = d.RunnerUpDocumentId,
+                RunnerUpScore = d.RunnerUpScore,
+                TransactionGrossAmount = d.TransactionGrossAmount,
+                TransactionDateTime = d.TransactionDateTime,
+                TransactionCounterparty = d.TransactionCounterparty,
+                TransactionSenderReceiver = d.TransactionSenderReceiver,
+                TransactionReference = d.TransactionReference,
+                DocumentTotal = d.DocumentTotal,
+                DocumentSubTotal = d.DocumentSubTotal,
+                DocumentSkonto = d.DocumentSkonto,
+                DocumentInvoiceDate = d.DocumentInvoiceDate,
+                DocumentInvoiceDateFromFolder = d.DocumentInvoiceDateFromFolder,
+                DocumentVendorName = d.DocumentVendorName,
+                DocumentInvoiceNumber = d.DocumentInvoiceNumber,
+            })
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<modelDto.AutoAssignResult> AutoAssignDocumentsAsync(DateOnly yearMonth, CancellationToken cancellationToken = default)
     {
         // 1. Query unmatched transactions for the month

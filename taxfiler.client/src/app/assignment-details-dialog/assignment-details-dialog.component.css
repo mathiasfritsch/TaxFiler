@@ -1,0 +1,7 @@
+.dialog-content { padding: var(--h-space-4); max-height: 80vh; overflow: auto; }
+h2 { font-size: var(--h-font-size-lg); margin: 0 0 var(--h-space-4); }
+h3 { font-size: var(--h-font-size-md); margin: var(--h-space-4) 0 var(--h-space-2); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: var(--h-space-1) var(--h-space-2); border-bottom: 1px solid var(--h-gray-200); }
+.decision { margin-top: var(--h-space-4); padding-top: var(--h-space-2); border-top: 2px solid var(--h-gray-300); }
+.dialog-actions { display: flex; justify-content: flex-end; margin-top: var(--h-space-4); }
