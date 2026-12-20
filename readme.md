@@ -542,10 +542,19 @@ public class MatchingConfiguration
 
 ## Deployment
 
+### Build and Test
+- Reusable workflow `.github/workflows/build-and-test.yml`, called by both deploy workflows
+- Builds the Angular client and the .NET solution, runs the .NET tests and the Playwright e2e tests
+- Publishes `TaxFiler.Server` for `linux-x64` (the Angular build is copied into `wwwroot`) and uploads it as an artifact
+
 ### Azure Web Apps
-- CI/CD Pipeline in `.github/workflows/azure-webapps-dotnet-core.yml`
-- Automatic deployment on push
+- **Production**: `.github/workflows/azure-webapps-dotnet-core.yml` deploys to the `TaxFiler` web app on every push to `main` (or manually for any branch); deploys are queued, never run in parallel
+- **Staging**: `.github/workflows/deploy-staging.yml` deploys to `taxfiler-staging` (https://taxfiler-staging.azurewebsites.net) on every push to `staging` (or manually for any branch); uses the GitHub environment `Staging` and a newer run cancels a running one
+- Both sign in to Azure via OIDC (no stored passwords)
 - Environment variables for production
+
+### Integration Tests
+- `.github/workflows/integration-tests.yml` runs only manually (needs Docker / Testcontainers)
 
 ### Docker Support
 - `docker-compose.yml` provides a local PostgreSQL instance for development
