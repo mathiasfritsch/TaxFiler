@@ -17,3 +17,30 @@
   padding: 0 6px;
   width: 9.5rem;
 }
+
+/* Results of actions float above the page, apart from the actions in the sidebar. */
+.notifications {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--helix-status-bar-height, 28px) + 16px);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.notifications__item {
+  pointer-events: auto;
+  background-color: var(--h-overlay-popover-background, #fff);
+  box-shadow: var(--h-overlay-popover-shadow, 0 4px 12px rgb(0 0 0 / 15%));
+}
+
+.notifications__link {
+  display: block;
+  margin-top: 4px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}

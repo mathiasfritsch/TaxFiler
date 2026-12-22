@@ -6,10 +6,17 @@ import { AutoAssignResult } from './model/auto-assign-result';
 
 export type ActionNotificationKind = 'success' | 'error' | 'info';
 
+export interface ActionNotificationLink {
+  label: string;
+  commands: string[];
+}
+
 export interface ActionNotification {
   id: string;
   message: string;
   kind: ActionNotificationKind;
+  /** Page showing the data the action changed; offered to the user, never opened automatically. */
+  link?: ActionNotificationLink;
 }
 
 function getStartOfMonth(): string {
@@ -62,17 +69,21 @@ export class GlobalActionsService {
     if (this.autoAssignBusy()) {
       return;
     }
+    const yearMonth = this.yearMonth();
     this.autoAssignBusy.set(true);
     try {
-      const url = `/api/transactions/auto-assign?yearMonth=${this.yearMonth()}`;
+      const url = `/api/transactions/auto-assign?yearMonth=${yearMonth}`;
       const result = await firstValueFrom(this.http.post<AutoAssignResult>(url, {}));
       const errorHint = result.errors.length > 0 ? `, ${result.errors.length} Fehler` : '';
       this.notify(
         'auto-assign',
         `Auto-Assign: ${result.assignedCount} zugeordnet, ${result.skippedCount} übersprungen${errorHint}`,
-        result.errors.length > 0 ? 'error' : 'success'
+        result.errors.length > 0 ? 'error' : 'success',
+        this.transactionsLink(yearMonth)
       );
       this.transactionsRefresh$.next();
+      // Assignments also change the connected state shown in the documents list.
+      this.documentsRefresh$.next();
     } catch (error) {
       console.error('Error during auto-assignment:', error);
       this.notify('auto-assign', 'Auto-Assign fehlgeschlagen', 'error');
@@ -100,7 +111,7 @@ export class GlobalActionsService {
       headers.append('Content-Type', 'multipart/form-data');
 
       await firstValueFrom(this.http.post('/api/transactions/upload', formData, { headers }));
-      this.notify('upload', 'Datei hochgeladen', 'success');
+      this.notify('upload', 'Datei hochgeladen', 'success', this.transactionsLink(this.yearMonth()));
       this.transactionsRefresh$.next();
     } catch (error) {
       console.error('There was an error uploading the file!', error);
@@ -124,7 +135,8 @@ export class GlobalActionsService {
       this.notify(
         'parse-all',
         typeof count === 'number' ? `Alle Dokumente geparst (${count})` : 'Alle Dokumente geparst',
-        'success'
+        'success',
+        this.documentsLink(yearMonth)
       );
       this.documentsRefresh$.next();
     } catch (error) {
@@ -143,7 +155,7 @@ export class GlobalActionsService {
     this.syncBusy.set(true);
     try {
       await firstValueFrom(this.http.post(`/api/documents/syncfiles/${yearMonth}`, {}));
-      this.notify('sync', 'Google Drive synchronisiert', 'success');
+      this.notify('sync', 'Google Drive synchronisiert', 'success', this.documentsLink(yearMonth));
       this.documentsRefresh$.next();
     } catch (error) {
       console.error('There was an error syncing from Google Drive!', error);
@@ -153,10 +165,27 @@ export class GlobalActionsService {
     }
   }
 
-  private notify(id: string, message: string, kind: ActionNotificationKind): void {
+  dismissNotification(id: string): void {
+    this.notifications.update(list => list.filter(notification => notification.id !== id));
+  }
+
+  private transactionsLink(yearMonth: string): ActionNotificationLink {
+    return { label: 'Transaktionen anzeigen', commands: ['/transactions', yearMonth] };
+  }
+
+  private documentsLink(yearMonth: string): ActionNotificationLink {
+    return { label: 'Dokumente anzeigen', commands: ['/documents', yearMonth] };
+  }
+
+  private notify(
+    id: string,
+    message: string,
+    kind: ActionNotificationKind,
+    link?: ActionNotificationLink
+  ): void {
     this.notifications.update(list => {
       const next = list.filter(notification => notification.id !== id);
-      return [{ id, message, kind }, ...next].slice(0, 5);
+      return [{ id, message, kind, link }, ...next].slice(0, 5);
     });
   }
 }

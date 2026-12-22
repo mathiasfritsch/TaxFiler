@@ -6,6 +6,24 @@
   (search)="onSearch($event)"
 />
 
+<section class="notifications" aria-label="Benachrichtigungen" data-id="notifications">
+  @for (notification of notifications(); track notification.id) {
+    <hx-message
+      class="notifications__item"
+      [severity]="notification.kind"
+      closable
+      closeLabel="Benachrichtigung schließen"
+      (close)="dismissNotification(notification.id)"
+      [attr.data-id]="'notification-' + notification.id"
+    >
+      {{ notification.message }}
+      @if (notification.link; as link) {
+        <a class="notifications__link" [routerLink]="link.commands">{{ link.label }}</a>
+      }
+    </hx-message>
+  }
+</section>
+
 <ng-template #monthSelector>
   <div class="month-selector">
     <button hx-button variant="text" size="small" type="button" (click)="shiftMonth(-1)" aria-label="Vorheriger Monat" data-id="nav-previous-month">

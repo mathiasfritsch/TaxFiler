@@ -1,9 +1,9 @@
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, viewChild, TemplateRef, ElementRef } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, RouterLink } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { HelixAppLayout, HELIX_DEFAULT_TOPBAR_ACTIONS, defineTopbarActions } from '@gravionlabs/helix-shell';
 import type { HelixRouteMenuItem, HelixTopbarActionConfig } from '@gravionlabs/helix-shell';
-import { HxButton } from '@gravionlabs/helix-ui';
+import { HxButton, HxMessage } from '@gravionlabs/helix-ui';
 import { SearchService } from './search.service';
 import { GlobalActionsService } from './global-actions.service';
 
@@ -18,7 +18,7 @@ function extractYearMonth(url: string): string | null {
   styleUrls: ['./app.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HelixAppLayout, HxButton]
+  imports: [HelixAppLayout, HxButton, HxMessage, RouterLink]
 })
 export class AppComponent implements OnInit {
   private readonly router = inject(Router);
@@ -26,6 +26,7 @@ export class AppComponent implements OnInit {
   private readonly actions = inject(GlobalActionsService);
 
   readonly yearMonth = this.actions.yearMonth;
+  readonly notifications = this.actions.notifications;
 
   private readonly monthSelector = viewChild<TemplateRef<unknown>>('monthSelector');
   private readonly uploadInput = viewChild<ElementRef<HTMLInputElement>>('uploadInput');
@@ -73,17 +74,6 @@ export class AppComponent implements OnInit {
       },
     ];
 
-    for (const notification of this.actions.notifications()) {
-      actionItems.push({
-        label: notification.message,
-        icon: notification.kind === 'success'
-          ? 'pi pi-check-circle'
-          : notification.kind === 'error'
-            ? 'pi pi-exclamation-circle'
-            : 'pi pi-info-circle',
-      });
-    }
-
     return [
       ...navItems,
       { label: 'Aktionen', icon: 'pi pi-play', items: actionItems },
@@ -129,6 +119,10 @@ export class AppComponent implements OnInit {
       this.actions.uploadFile(file);
     }
     input.value = '';
+  }
+
+  dismissNotification(id: string): void {
+    this.actions.dismissNotification(id);
   }
 
   onSearch(text: string): void {
