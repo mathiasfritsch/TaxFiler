@@ -155,7 +155,8 @@ Total Score = (Amount × 40%) + (Date × 30%) + (Vendor × 20%) + (Reference × 
 - Vendor normalization for document matching
 
 ### 7. Database Migrations
-- Run EF Core migrations from the UI
+- Migrations run automatically at application startup
+- A manual run is still possible at `/migrations` (not linked in the navigation)
 
 ### 8. AI Integration (LlamaIndex)
 - Integration with LlamaIndex Cloud API

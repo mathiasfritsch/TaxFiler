@@ -64,7 +64,7 @@ test('Helix shell renders and the transactions grid loads mocked data', async ({
   await expect(navRail).toContainText('Transaktionen');
   await expect(navRail).toContainText('Dokumente');
   await expect(navRail).toContainText('Konten');
-  await expect(navRail).toContainText('Migrationen');
+  await expect(navRail).not.toContainText('Migrationen');
 
   // 3. The AG Grid (Helix theme) renders the transactions page and its data.
   const grid = page.locator('[data-id="transactions-grid"]');

@@ -39,7 +39,6 @@ export class AppComponent implements OnInit {
       { label: 'Konten', icon: 'pi pi-wallet', path: 'accounts', routerLink: ['/accounts', yearMonth] },
       { label: 'Unternehmen', icon: 'pi pi-building', path: 'known-businesses', routerLink: ['/known-businesses'] },
       { label: 'Kategorien', icon: 'pi pi-tags', path: 'categories', routerLink: ['/categories'] },
-      { label: 'Migrationen', icon: 'pi pi-database', path: 'migrations', routerLink: ['/migrations'] },
     ];
 
     const actionItems: HelixRouteMenuItem[] = [
