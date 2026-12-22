@@ -10,8 +10,6 @@ import { AG_GRID_LOCALE_DE } from '@ag-grid-community/locale';
 import { CurrencyPipe } from '@angular/common';
 import {
   helixGridTheme,
-  currencyFormatter,
-  numberCellStyle,
 } from '@gravionlabs/helix-ag-grid';
 
 import { HxButton, HxDialogService } from '@gravionlabs/helix-ui';
@@ -47,7 +45,6 @@ export class TransactionsComponent implements OnInit, OnDestroy {
   readonly transactions = signal<any[]>([]);
   readonly yearMonth = signal<string | null>(null);
   readonly accountId = signal<number | null>(null);
-  readonly isFullView = signal(false);
   readonly contextMenu = signal<{ x: number; y: number; transaction: any } | null>(null);
 
   private refreshSubscription?: Subscription;
@@ -77,28 +74,7 @@ export class TransactionsComponent implements OnInit, OnDestroy {
   readonly searchService = inject(SearchService);
   private readonly actions = inject(GlobalActionsService);
 
-  amountCellStyle = (params: any) => {
-    const base = typeof numberCellStyle === 'function'
-      ? (numberCellStyle as (p: any) => any)(params)
-      : numberCellStyle;
-
-    if (params.data?.isOutgoing === true) {
-      return { ...(base ?? {}), color: 'var(--h-red-700)' };
-    }
-    if (params.data?.isOutgoing === false) {
-      return { ...(base ?? {}), color: 'var(--h-green-700)' };
-    }
-
-    if (params.value > 0) {
-      return { ...(base ?? {}), color: 'var(--h-green-700)' };
-    }
-    if (params.value < 0) {
-      return { ...(base ?? {}), color: 'var(--h-red-700)' };
-    }
-    return base ?? null;
-  };
-
-  private readonly compactColDefs: ColDef[] = [
+  readonly colDefs: ColDef[] = [
     {
       field: 'transactionDateTime',
       headerName: 'Datum',
@@ -187,101 +163,6 @@ export class TransactionsComponent implements OnInit, OnDestroy {
     },
   ];
 
-  private readonly fullColDefs: ColDef[] = [
-    {
-      field: 'netAmount',
-      headerName: 'Netto',
-      valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: (params: any) => this.amountCellStyle(params),
-    },
-    {
-      field: 'grossAmount',
-      headerName: 'Brutto',
-      valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: (params: any) => this.amountCellStyle(params),
-    },
-    {
-      field: 'senderReceiver',
-      headerName: 'Sender/Empfänger',
-    },
-    {
-      field: 'transactionNote',
-      headerName: 'Kommentar',
-    },
-    {
-      field: 'accountName',
-      headerName: 'Konto',
-    },
-    {
-      field: 'categoryName',
-      headerName: 'Kategorie',
-    },
-    {
-      field: 'documentNames',
-      headerName: 'Dokument',
-      valueFormatter: (params: any) =>
-        Array.isArray(params.value) ? params.value.join(', ') : (params.value ?? ''),
-    },
-    {
-      field: 'taxAmount',
-      headerName: 'Steuer',
-      valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: (params: any) => this.amountCellStyle(params),
-    },
-    {
-      field: 'isTaxMismatch',
-      headerName: 'Steuerfehler',
-      cellRenderer: (params: any) => (params.value === true ? '⚠️' : ''),
-      cellStyle: (params: any) => {
-        if (params.value === true) {
-          return {
-            backgroundColor: 'var(--h-red-100)',
-            color: 'var(--h-red-700)',
-            textAlign: 'center',
-            fontSize: '20px',
-            cursor: 'pointer'
-          };
-        }
-        return null;
-      },
-      onCellClicked: (params: CellClickedEvent) => {
-        if (params.value === true) {
-          const updatedTransaction = {
-            ...params.data,
-            isTaxMismatchConfirmed: true
-          };
-          this.http.post('/api/transactions/updateTransaction', updatedTransaction).subscribe({
-            next: () => this.getTransactions(this.yearMonth()),
-            error: () => this.getTransactions(this.yearMonth())
-          });
-        }
-      },
-      maxWidth: 120
-    },
-    {
-      field: 'transactionDateTime',
-      headerName: 'Datum',
-      valueFormatter: params => params.value
-        ? new Date(`${params.value}T00:00:00`).toLocaleDateString('de-DE')
-        : '',
-    },
-    {
-      headerName: 'Aktionen',
-      cellRenderer: ActionsCellRendererComponent,
-      cellRendererParams: {
-        onEdit: (data: any) => this.openEditDialog(data),
-        onDelete: (data: any, component: ActionsCellRendererComponent) => this.deleteTransaction(data, component),
-      },
-      editable: false,
-      minWidth: 110,
-      maxWidth: 140
-    }
-  ];
-
-  get colDefs(): ColDef[] {
-    return this.isFullView() ? this.fullColDefs : this.compactColDefs;
-  }
-
   defaultColDef = {
     flex: 1,
     filter: true,
@@ -362,10 +243,6 @@ export class TransactionsComponent implements OnInit, OnDestroy {
         component.deleteEnabled = true;
       }
     });
-  }
-
-  toggleView() {
-    this.isFullView.update(v => !v);
   }
 
   onCellContextMenu(event: CellContextMenuEvent): void {
