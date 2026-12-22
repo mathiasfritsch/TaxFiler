@@ -73,17 +73,12 @@ test.describe('Transactions Page', () => {
   test('should use the transaction outgoing state for tax amount color', async ({ page }) => {
     await expect(page.locator('[data-id="transactions-grid"]')).toBeVisible();
 
-    // Switch to full view so individual amount columns (netAmount, grossAmount, taxAmount) are visible
-    await page.locator('[data-id="toggle-view-button"]').click();
-
     for (const sender of ["Müller GmbH & Co. KG", "Büroausstattung Schmidt", "Tankstelle Aral"]) {
       const row = page.locator('[role="row"]').filter({ hasText: sender });
-      const colors = await Promise.all(
-        ['netAmount', 'grossAmount', 'taxAmount'].map(async column => {
-          const cell = row.locator(`[col-id="${column}"]`);
-          await expect(cell).toBeVisible();
-          return cell.evaluate(element => getComputedStyle(element).color);
-        })
+      const values = row.locator('.betrag-value');
+      await expect(values).toHaveCount(3);
+      const colors = await values.evaluateAll(elements =>
+        elements.map(element => getComputedStyle(element).color)
       );
 
       expect(new Set(colors).size).toBe(1);

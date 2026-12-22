@@ -8,9 +8,6 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, signal, inject }
 import { Subscription } from 'rxjs';
 import {
   helixGridTheme,
-  currencyFormatter,
-  numberFormatter,
-  numberCellStyle,
   cetDateFormatter,
 } from '@gravionlabs/helix-ag-grid';
 
@@ -36,7 +33,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 export class DocumentsComponent implements OnInit, OnDestroy {
   readonly documents = signal<Document[]>([]);
   readonly yearMonth = signal<string | null>(null);
-  readonly isFullView = signal(false);
 
   private refreshSubscription?: Subscription;
 
@@ -46,7 +42,7 @@ export class DocumentsComponent implements OnInit, OnDestroy {
   readonly searchService = inject(SearchService);
   private readonly actions = inject(GlobalActionsService);
 
-  private readonly compactColDefs: ColDef[] = [
+  readonly colDefs: ColDef[] = [
     {
       field: 'name',
       headerName: 'Name',
@@ -133,80 +129,6 @@ export class DocumentsComponent implements OnInit, OnDestroy {
     },
   ];
 
-  private readonly fullColDefs: ColDef[] = [
-    {
-      field: 'name',
-      headerName: 'Name',
-      filter: true,
-    },
-    {
-      field: 'total',
-      headerName: 'Brutto',
-      valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: numberCellStyle,
-    },
-    {
-      field: 'subTotal',
-      headerName: 'Netto',
-      valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: numberCellStyle,
-    },
-    {
-      field: 'taxAmount',
-      headerName: 'Steuerbetrag',
-      valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: numberCellStyle,
-    },
-    {
-      field: 'taxRate',
-      headerName: 'Steuersatz',
-      valueFormatter: numberFormatter,
-      cellStyle: numberCellStyle,
-    },
-    {
-      field: 'skonto',
-      headerName: 'Skonto',
-      valueFormatter: currencyFormatter('EUR', 'de-DE'),
-      cellStyle: numberCellStyle,
-    },
-    {
-      field: 'invoiceDate',
-      headerName: 'Rechnungsdatum',
-      filter: true,
-      valueFormatter: cetDateFormatter,
-    },
-    {
-      field: 'invoiceNumber',
-      headerName: 'Rechnungsnummer',
-    },
-    { field: 'parsed', headerName: 'Parsed', filter: true },
-    { field: 'unconnected', headerName: 'Unconnected', filter: true },
-    {
-      field: 'transactionIds',
-      headerName: 'Transaktionen',
-      valueFormatter: (params: any) =>
-        Array.isArray(params.value) ? params.value.join(', ') : '',
-    },
-    {
-      headerName: 'Aktionen',
-      cellRenderer: ActionsCellRendererComponent,
-      cellRendererParams: {
-        onEdit: (data: any) => this.openEditDialog(data),
-        onParse: (data: any, comp: any) => this.parseDocument(data, comp),
-        onPreview: (data: any) => this.openPreviewDialog(data),
-        downloadUrl: (id: number) => `/api/documents/DownloadDocument/${id}`,
-        onDelete: (data: any, comp: any) => this.deleteDocument(data, comp),
-      },
-      editable: false,
-      minWidth: 170,
-      maxWidth: 200,
-    },
-  ];
-
-  get colDefs(): ColDef[] {
-    return this.isFullView() ? this.fullColDefs : this.compactColDefs;
-  }
-
   defaultColDef = {
     flex: 1,
     filter: true,
@@ -228,7 +150,7 @@ export class DocumentsComponent implements OnInit, OnDestroy {
     this.route.paramMap.subscribe(params => {
       this.yearMonth.set(params.get('yearMonth'));
       // Keep the transaction-link column in compact view in sync with the current yearMonth
-      const transactionCol = this.compactColDefs.find(c => c.headerName === 'Transaktionen');
+      const transactionCol = this.colDefs.find(c => c.headerName === 'Transaktionen');
       if (transactionCol) {
         transactionCol.cellRendererParams = { yearMonth: this.yearMonth() };
       }
@@ -313,7 +235,4 @@ export class DocumentsComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleView() {
-    this.isFullView.update(v => !v);
-  }
 }

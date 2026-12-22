@@ -13,6 +13,12 @@ on:
 permissions:
   contents: read
 
+# Queue production deploys instead of running them side by side; a running
+# deploy is never cancelled halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   build:
     uses: ./.github/workflows/build-and-test.yml
