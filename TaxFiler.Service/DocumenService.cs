@@ -15,7 +15,7 @@ public class DocumenService(TaxFilerContext context):IDocumentService
         await context.SaveChangesAsync();
     }
 
-    async Task<IEnumerable<DocumentDto>> IDocumentService.GetDocumentsAsync(DateOnly? yearMonth = null)
+    async Task<IEnumerable<DocumentDto>> IDocumentService.GetDocumentsAsync(DateOnly? yearMonth)
     {
         var documentsWithTransactions = context.TransactionDocuments
             .Select(td => td.DocumentId)

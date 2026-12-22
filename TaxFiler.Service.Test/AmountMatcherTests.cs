@@ -92,7 +92,7 @@ public class AmountMatcherTests
     {
         var document = new Document { Total = 100.00m };
 
-        var score = _matcher.CalculateAmountScore(null, document, _config);
+        var score = _matcher.CalculateAmountScore(null!, document, _config);
 
         Assert.That(score, Is.EqualTo(0.0));
     }
@@ -102,7 +102,7 @@ public class AmountMatcherTests
     {
         var transaction = new Transaction { GrossAmount = 100.00m };
 
-        var score = _matcher.CalculateAmountScore(transaction, null, _config);
+        var score = _matcher.CalculateAmountScore(transaction, null!, _config);
 
         Assert.That(score, Is.EqualTo(0.0));
     }
@@ -113,7 +113,7 @@ public class AmountMatcherTests
         var transaction = new Transaction { GrossAmount = 100.00m };
         var document = new Document { Total = 100.00m };
 
-        var score = _matcher.CalculateAmountScore(transaction, document, null);
+        var score = _matcher.CalculateAmountScore(transaction, document, null!);
 
         Assert.That(score, Is.EqualTo(0.0));
     }

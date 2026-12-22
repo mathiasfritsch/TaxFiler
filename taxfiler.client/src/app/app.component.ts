@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, viewChild, TemplateRef, ElementRef } from '@angular/core';
-import { Router, NavigationEnd, RouterLink } from '@angular/router';
+import { Router, RoutesRecognized, RouterLink } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { HelixAppLayout, HELIX_DEFAULT_TOPBAR_ACTIONS, defineTopbarActions } from '@gravionlabs/helix-shell';
 import type { HelixRouteMenuItem, HelixTopbarActionConfig } from '@gravionlabs/helix-shell';
@@ -91,9 +91,10 @@ export class AppComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Set the month before the lazily loaded page arrives, so actions never use a stale month.
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: NavigationEnd) => {
+      filter(event => event instanceof RoutesRecognized)
+    ).subscribe((event: RoutesRecognized) => {
       const yearMonth = extractYearMonth(event.urlAfterRedirects);
       if (yearMonth) {
         this.actions.yearMonth.set(yearMonth);

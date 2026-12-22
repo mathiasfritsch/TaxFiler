@@ -24,7 +24,7 @@ public class LlamaIndexService : ILlamaIndexService
         var job = await CreateJobAsync(uploadResponse.Id);
         // 3. Poll job until completion or failure, and get result if successful
         LlamaIndexJobResultResponse? result = await PollExtractionJobAsync(job.id);
-        return result;
+        return result ?? throw new Exception("Job result not returned from LlamaIndex");
     }
 
     private async Task<LlamaIndexUploadFileResponse> UploadFileAsync(byte[] bytes, string fileName)

@@ -1,10 +1,4 @@
 import { Routes } from '@angular/router';
-import { TransactionsComponent } from './transactions/transactions.component';
-import { DocumentsComponent } from "./documents/documents.component";
-import { AccountsComponent } from './accounts/accounts.component';
-import { MigrationsComponent } from './migrations/migrations.component';
-import { KnownBusinessesComponent } from './known-businesses/known-businesses.component';
-import { CategoriesComponent } from './categories/categories.component';
 
 function getStartOfMonth(): string {
   const date = new Date();
@@ -22,22 +16,22 @@ export const routes: Routes = [
   },
   {
     path: 'transactions/:yearMonth',
-    component: TransactionsComponent,
+    loadComponent: () => import('./transactions/transactions.component').then(m => m.TransactionsComponent),
     title: 'Transaktionen'
   },
   {
     path: 'transactions/:yearMonth/:transactionId',
-    component: TransactionsComponent,
+    loadComponent: () => import('./transactions/transactions.component').then(m => m.TransactionsComponent),
     title: 'Transaktionen'
   },
   {
     path: 'documents/:yearMonth',
-    component: DocumentsComponent,
+    loadComponent: () => import('./documents/documents.component').then(m => m.DocumentsComponent),
     title: 'Dokumente'
   },
   {
     path: 'documents/:yearMonth/:documentId',
-    component: DocumentsComponent,
+    loadComponent: () => import('./documents/documents.component').then(m => m.DocumentsComponent),
     title: 'Dokumente'
   },
   {
@@ -47,22 +41,22 @@ export const routes: Routes = [
   },
   {
     path: 'accounts/:yearMonth',
-    component: AccountsComponent,
+    loadComponent: () => import('./accounts/accounts.component').then(m => m.AccountsComponent),
     title: 'Konten'
   },
   {
     path: 'known-businesses',
-    component: KnownBusinessesComponent,
+    loadComponent: () => import('./known-businesses/known-businesses.component').then(m => m.KnownBusinessesComponent),
     title: 'Bekannte Unternehmen'
   },
   {
     path: 'categories',
-    component: CategoriesComponent,
+    loadComponent: () => import('./categories/categories.component').then(m => m.CategoriesComponent),
     title: 'Kategorien'
   },
   {
     path: 'migrations',
-    component: MigrationsComponent,
+    loadComponent: () => import('./migrations/migrations.component').then(m => m.MigrationsComponent),
     title: 'Migrationen'
   },
 ];

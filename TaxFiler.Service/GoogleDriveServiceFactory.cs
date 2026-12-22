@@ -1,4 +1,5 @@
 using System.Text;
+using Google.Apis.Auth.OAuth2;
 using Google.Apis.Drive.v3;
 using Google.Apis.Services;
 using Microsoft.Extensions.Options;
@@ -16,7 +17,9 @@ public class GoogleDriveServiceFactory(IOptions<GoogleDriveSettings> settings) :
         byte[] decodedBytes = Convert.FromBase64String(secretEnc);
         string decodedString = Encoding.UTF8.GetString(decodedBytes);
 
-        var credential = Google.Apis.Auth.OAuth2.GoogleCredential.FromJson(decodedString).CreateScoped(scopes);
+        var credential = CredentialFactory.FromJson<ServiceAccountCredential>(decodedString)
+            .ToGoogleCredential()
+            .CreateScoped(scopes);
 
         return new DriveService(new BaseClientService.Initializer
         {

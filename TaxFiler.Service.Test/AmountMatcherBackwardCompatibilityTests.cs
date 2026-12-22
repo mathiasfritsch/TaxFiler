@@ -159,13 +159,13 @@ public class AmountMatcherBackwardCompatibilityTests
         var transaction = new Transaction { GrossAmount = 100.00m };
         var document = new Document { Total = 100.00m, Skonto = null };
         
-        var scoreNullTransaction = _matcher.CalculateAmountScore(null, document, _config);
+        var scoreNullTransaction = _matcher.CalculateAmountScore(null!, document, _config);
         Assert.That(scoreNullTransaction, Is.EqualTo(0.0), "Null transaction should return 0");
 
-        var scoreNullDocument = _matcher.CalculateAmountScore(transaction, null, _config);
+        var scoreNullDocument = _matcher.CalculateAmountScore(transaction, null!, _config);
         Assert.That(scoreNullDocument, Is.EqualTo(0.0), "Null document should return 0");
 
-        var scoreNullConfig = _matcher.CalculateAmountScore(transaction, document, null);
+        var scoreNullConfig = _matcher.CalculateAmountScore(transaction, document, null!);
         Assert.That(scoreNullConfig, Is.EqualTo(0.0), "Null config should return 0");
 
         // Test 2: Document with zero amount (should return 0 as per original behavior)

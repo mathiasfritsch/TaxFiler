@@ -31,7 +31,7 @@ public static class DocumentMapper
 
     public static Document ToDocument(this AddDocumentDto addDocumentDto)
     {
-        return new Document(name: addDocumentDto.Name, 
+        return new Document(name: addDocumentDto.Name ?? throw new ArgumentException("Document name is required.", nameof(addDocumentDto)),
             externalRef: addDocumentDto.ExternalRef ?? string.Empty,
             orphaned: addDocumentDto.Orphaned, 
             taxRate: addDocumentDto.TaxRate, 

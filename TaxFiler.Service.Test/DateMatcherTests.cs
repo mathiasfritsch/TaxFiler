@@ -94,7 +94,7 @@ public class DateMatcherTests
     {
         var document = new Document { InvoiceDate = DateOnly.FromDateTime(DateTime.Now) };
 
-        var score = _matcher.CalculateDateScore(null, document, _config);
+        var score = _matcher.CalculateDateScore(null!, document, _config);
 
         Assert.That(score, Is.EqualTo(0.0));
     }
@@ -104,7 +104,7 @@ public class DateMatcherTests
     {
         var transaction = new Transaction { TransactionDateTime = DateTime.Now };
 
-        var score = _matcher.CalculateDateScore(transaction, null, _config);
+        var score = _matcher.CalculateDateScore(transaction, null!, _config);
 
         Assert.That(score, Is.EqualTo(0.0));
     }
@@ -115,7 +115,7 @@ public class DateMatcherTests
         var transaction = new Transaction { TransactionDateTime = DateTime.Now };
         var document = new Document { InvoiceDate = DateOnly.FromDateTime(DateTime.Now) };
 
-        var score = _matcher.CalculateDateScore(transaction, document, null);
+        var score = _matcher.CalculateDateScore(transaction, document, null!);
 
         Assert.That(score, Is.EqualTo(0.0));
     }

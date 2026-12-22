@@ -117,7 +117,7 @@ public class DocumentMatchingServiceIntegrationTests
     public async Task DocumentMatchesAsync_WithNullTransaction_ReturnsEmptyList()
     {
         // Act
-        var matches = await _service.DocumentMatchesAsync((Transaction)null);
+        var matches = await _service.DocumentMatchesAsync((Transaction)null!);
 
         // Assert
         Assert.That(matches, Is.Empty, "Should return empty list for null transaction");
